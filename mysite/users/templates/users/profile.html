@@ -1,0 +1,251 @@
+{% extends 'myapp/base.html' %}
+
+{% block body %}
+
+<style>
+    * {
+        --transition-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        --transition-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInScale {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes float {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-8px);
+        }
+    }
+
+    /* Background Decorations */
+    .bg-decoration {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.15;
+        z-index: -1;
+    }
+
+    .bg-decoration-1 {
+        width: 500px;
+        height: 500px;
+        background: #f57e20;
+        top: -150px;
+        right: -150px;
+    }
+
+    .bg-decoration-2 {
+        width: 400px;
+        height: 400px;
+        background: #8b5cf6;
+        bottom: -100px;
+        left: -100px;
+    }
+
+    /* Profile Container */
+    .profile-container {
+        animation: slideInUp 0.6s var(--transition-smooth) forwards;
+        background: linear-gradient(135deg, #ffffff 0%, #fef5ec 100%);
+        box-shadow: 0 25px 50px rgba(245, 126, 32, 0.15),
+                    0 10px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Profile Header */
+    .profile-header {
+        animation: fadeInScale 0.6s var(--transition-smooth) 0.2s forwards;
+        opacity: 0;
+    }
+
+    /* Profile Image */
+    .profile-image-container {
+        animation: float 3s ease-in-out infinite;
+        position: relative;
+    }
+
+    .profile-image-container::before {
+        content: '';
+        position: absolute;
+        inset: -5px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f57e20, #8b5cf6, #f57e20);
+        background-size: 200% 200%;
+        animation: gradient-shift 3s ease infinite;
+        z-index: -1;
+    }
+
+    @keyframes gradient-shift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .profile-image {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid white;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Stats Cards */
+    .stats-card {
+        transition: all 0.4s var(--transition-smooth);
+        background: linear-gradient(135deg, #fef3e2 0%, #fde8d0 100%);
+    }
+
+    .stats-card:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 15px 35px rgba(245, 126, 32, 0.3);
+    }
+
+    /* Info Card */
+    .info-card {
+        transition: all 0.3s var(--transition-smooth);
+    }
+
+    .info-card:hover {
+        background: rgba(245, 126, 32, 0.1);
+    }
+
+    /* Edit Button */
+    .edit-btn {
+        transition: all 0.4s var(--transition-smooth);
+        background: linear-gradient(135deg, #f57e20 0%, #d97706 100%);
+    }
+
+    .edit-btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 15px 35px rgba(245, 126, 32, 0.4);
+    }
+
+    /* Decorative elements */
+    .decoration-line {
+        background: linear-gradient(90deg, transparent, #f57e20, transparent);
+        height: 2px;
+    }
+</style>
+
+<!-- Background Decorations -->
+<div class="bg-decoration bg-decoration-1"></div>
+<div class="bg-decoration bg-decoration-2"></div>
+
+<div class="min-h-screen flex items-center justify-center p-6">
+    <div class="profile-container w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden">
+        
+        <!-- Decorative Top Bar -->
+        <div class="h-2 bg-gradient-to-r from-orange-400 via-purple-500 to-yellow-500"></div>
+
+        <div class="p-8 md:p-10">
+            <!-- Profile Header -->
+            <div class="profile-header text-center mb-10">
+                <!-- Profile Image -->
+                <div class="profile-image-container mx-auto mb-6">
+                    {% if user.profile.image %}
+                    <img 
+                        class="profile-image" 
+                        src="{{ user.profile.image.url }}" 
+                        alt="{{ user.username }}"
+                    >
+                    {% else %}
+                    <div class="w-36 h-36 rounded-full bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center text-6xl text-white font-bold border-4 border-white">
+                        {{ user.username|make_list|first|upper }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <h1 class="text-4xl font-bold text-gray-800 mb-2">{{ user.username }}</h1>
+                <p class="text-gray-500 font-medium">{{ user.email }}</p>
+                <div class="decoration-line w-24 mx-auto mt-4"></div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="grid grid-cols-3 gap-4 mb-8">
+                <div class="stats-card p-4 rounded-2xl text-center">
+                    <div class="text-3xl mb-2">📝</div>
+                    <p class="text-2xl font-bold text-gray-800">12</p>
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Dishes</p>
+                </div>
+                <div class="stats-card p-4 rounded-2xl text-center">
+                    <div class="text-3xl mb-2">⭐</div>
+                    <p class="text-2xl font-bold text-gray-800">4.8</p>
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Rating</p>
+                </div>
+                <div class="stats-card p-4 rounded-2xl text-center">
+                    <div class="text-3xl mb-2">👀</div>
+                    <p class="text-2xl font-bold text-gray-800">1.2k</p>
+                    <p class="text-xs text-gray-500 font-semibold uppercase">Views</p>
+                </div>
+            </div>
+
+            <!-- Profile Info -->
+            <div class="space-y-4">
+                <!-- Location -->
+                <div class="info-card flex items-center gap-4 p-4 bg-gray-50 rounded-2xl">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center text-white text-xl">
+                        📍
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 font-semibold uppercase">Location</p>
+                        <p class="text-lg font-bold text-gray-800">
+                            {% if user.profile.location %}
+                                {{ user.profile.location }}
+                            {% else %}
+                                <span class="text-gray-400 font-normal">Not set</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Member Since -->
+                <div class="info-card flex items-center gap-4 p-4 bg-gray-50 rounded-2xl">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-purple-400 to-violet-500 flex items-center justify-center text-white text-xl">
+                        📅
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 font-semibold uppercase">Member Since</p>
+                        <p class="text-lg font-bold text-gray-800">{{ user.date_joined|date:"F d, Y" }}</p>
+                    </div>
+                </div>
+
+                <!-- Last Login -->
+                <div class="info-card flex items-center gap-4 p-4 bg-gray-50 rounded-2xl">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white text-xl">
+                        🔐
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 font-semibold uppercase">Last Login</p>
+                        <p class="text-lg font-bold text-gray-800">{{ user.last_login|date:"F d, Y" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Decorative Bottom Bar -->
+            <div class="h-2 bg-gradient-to-r from-yellow-500 via-purple-500 to-orange-400 mt-8 rounded-b-3xl"></div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

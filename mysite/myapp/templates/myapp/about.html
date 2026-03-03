@@ -1,0 +1,539 @@
+{% extends 'myapp/base.html' %}
+
+{% block body %}
+<style>
+    /* About Page Specific Styles */
+    .about-hero {
+        background: linear-gradient(135deg, #fef3e2 0%, #fde68a 30%, #fed7aa 60%, #fecaca 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .about-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23f59e0b' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .story-card {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(250, 249, 247, 0.85) 100%);
+        backdrop-filter: blur(25px);
+        border: 1px solid rgba(180, 83, 9, 0.12);
+        box-shadow: 0 15px 35px rgba(180, 83, 9, 0.08);
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .story-card:hover {
+        transform: translateY(-10px) rotate(1deg);
+        box-shadow: 0 25px 50px rgba(180, 83, 9, 0.15);
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #ffffff 0%, #fef5ec 100%);
+        border: 2px solid rgba(245, 158, 11, 0.2);
+        transition: all 0.4s ease;
+    }
+
+    .stat-card:hover {
+        transform: scale(1.05);
+        border-color: rgba(245, 158, 11, 0.5);
+        box-shadow: 0 20px 40px rgba(245, 158, 11, 0.2);
+    }
+
+    .stat-number {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .process-step {
+        position: relative;
+    }
+
+    .process-step::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: -50%;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(90deg, #f59e0b, transparent);
+        transform: translateY(-50%);
+    }
+
+    .process-step:last-child::after {
+        display: none;
+    }
+
+    .step-number {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        font-weight: bold;
+        box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+        position: relative;
+        z-index: 10;
+    }
+
+    .team-card {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(250, 249, 247, 0.85) 100%);
+        border: 1px solid rgba(180, 83, 9, 0.1);
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        overflow: hidden;
+    }
+
+    .team-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 25px 50px rgba(180, 83, 9, 0.15);
+    }
+
+    .team-image {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #f59e0b;
+        transition: all 0.4s ease;
+    }
+
+    .team-card:hover .team-image {
+        transform: scale(1.1);
+        border-width: 6px;
+    }
+
+    .testimonial-card {
+        background: linear-gradient(135deg, #ffffff 0%, #fef5ec 100%);
+        border-left: 4px solid #f59e0b;
+        transition: all 0.4s ease;
+    }
+
+    .testimonial-card:hover {
+        transform: translateX(10px);
+        box-shadow: 0 15px 35px rgba(245, 158, 11, 0.15);
+    }
+
+    .feature-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+        transition: all 0.4s ease;
+    }
+
+    .feature-card:hover .feature-icon {
+        transform: rotate(10deg) scale(1.1);
+        box-shadow: 0 15px 35px rgba(245, 158, 11, 0.4);
+    }
+
+    .mission-card {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(254, 243, 226, 0.9) 100%);
+        border: 2px solid rgba(245, 158, 11, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .mission-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(251, 191, 36, 0.1) 0%, transparent 70%);
+        animation: rotate 15s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* Dark mode support */
+    body.dark-mode .about-hero {
+        background: linear-gradient(135deg, #292524 0%, #1c1917 50%, #292524 100%);
+    }
+
+    body.dark-mode .story-card,
+    body.dark-mode .team-card {
+        background: linear-gradient(135deg, rgba(41, 37, 36, 0.9) 0%, rgba(28, 25, 23, 0.8) 100%);
+        border-color: rgba(251, 191, 36, 0.15);
+    }
+
+    body.dark-mode .stat-card,
+    body.dark-mode .testimonial-card {
+        background: linear-gradient(135deg, #292524 0%, #1c1917 100%);
+        border-color: rgba(251, 191, 36, 0.2);
+    }
+
+    body.dark-mode .mission-card {
+        background: linear-gradient(135deg, rgba(41, 37, 36, 0.95) 0%, rgba(28, 25, 23, 0.9) 100%);
+    }
+
+    /* Animation classes */
+    .animate-fade-up {
+        animation: fadeUp 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    @keyframes fadeUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; }
+    .delay-500 { animation-delay: 0.5s; }
+
+    .floating-food {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+</style>
+
+<!-- Hero Section -->
+<div class="about-hero py-24 relative">
+    <div class="max-w-7xl mx-auto px-6 text-center relative z-10">
+        <div class="floating-food text-6xl mb-6">👨‍🍳</div>
+        <h1 class="text-5xl md:text-7xl font-bold text-gray-800 dark:text-amber-100 mb-6 animate-fade-up">
+            Our Story
+        </h1>
+        <p class="text-xl md:text-2xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed animate-fade-up delay-100">
+            From a small kitchen dream to Mumbai's most loved culinary destination. 
+            We're passionate about bringing you the finest flavors with every bite.
+        </p>
+    </div>
+</div>
+
+<!-- Mission & Vision -->
+<div class="max-w-7xl mx-auto px-6 -mt-16 relative z-20">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="mission-card rounded-3xl p-8 md:p-10 animate-fade-up delay-200">
+            <div class="relative z-10">
+                <div class="text-5xl mb-4">🎯</div>
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-amber-100 mb-4">Our Mission</h2>
+                <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                    To deliver exceptional culinary experiences that bring joy to every meal. We believe in using only the freshest ingredients, supporting local farmers, and creating dishes that tell a story of passion and craftsmanship.
+                </p>
+            </div>
+        </div>
+        <div class="mission-card rounded-3xl p-8 md:p-10 animate-fade-up delay-300">
+            <div class="relative z-10">
+                <div class="text-5xl mb-4">👁️</div>
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-amber-100 mb-4">Our Vision</h2>
+                <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                    To become India's most trusted food platform, known for quality, innovation, and sustainability. We envision a world where everyone has access to delicious, nutritious meals made with love and care.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="max-w-7xl mx-auto px-6 py-20">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div class="stat-card rounded-2xl p-6 text-center animate-fade-up delay-100">
+            <div class="stat-number text-4xl md:text-5xl font-black mb-2 counter" data-target="50000">0</div>
+            <p class="text-gray-600 dark:text-gray-300 font-semibold">Happy Customers</p>
+        </div>
+        <div class="stat-card rounded-2xl p-6 text-center animate-fade-up delay-200">
+            <div class="stat-number text-4xl md:text-5xl font-black mb-2 counter" data-target="200">0</div>
+            <p class="text-gray-600 dark:text-gray-300 font-semibold">Delicious Dishes</p>
+        </div>
+        <div class="stat-card rounded-2xl p-6 text-center animate-fade-up delay-300">
+            <div class="stat-number text-4xl md:text-5xl font-black mb-2 counter" data-target="15">0</div>
+            <p class="text-gray-600 dark:text-gray-300 font-semibold">Expert Chefs</p>
+        </div>
+        <div class="stat-card rounded-2xl p-6 text-center animate-fade-up delay-400">
+            <div class="stat-number text-4xl md:text-5xl font-black mb-2 counter" data-target="5">0</div>
+            <p class="text-gray-600 dark:text-gray-300 font-semibold">Years of Excellence</p>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works -->
+<div class="max-w-7xl mx-auto px-6 py-16">
+    <h2 class="text-4xl font-bold text-center text-gray-800 dark:text-amber-100 mb-16 animate-fade-up">
+        How It Works
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="process-step text-center animate-fade-up delay-100">
+            <div class="step-number mx-auto mb-6">1</div>
+            <div class="text-4xl mb-4">📱</div>
+            <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-2">Browse</h3>
+            <p class="text-gray-600 dark:text-gray-300 text-sm">Explore our diverse menu of 200+ delicious dishes</p>
+        </div>
+        <div class="process-step text-center animate-fade-up delay-200">
+            <div class="step-number mx-auto mb-6">2</div>
+            <div class="text-4xl mb-4">🛒</div>
+            <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-2">Order</h3>
+            <p class="text-gray-600 dark:text-gray-300 text-sm">Select your favorites and customize as you like</p>
+        </div>
+        <div class="process-step text-center animate-fade-up delay-300">
+            <div class="step-number mx-auto mb-6">3</div>
+            <div class="text-4xl mb-4">👨‍🍳</div>
+            <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-2">Prepare</h3>
+            <p class="text-gray-600 dark:text-gray-300 text-sm">Our chefs craft your meal with fresh ingredients</p>
+        </div>
+        <div class="process-step text-center animate-fade-up delay-400">
+            <div class="step-number mx-auto mb-6">4</div>
+            <div class="text-4xl mb-4">🚚</div>
+            <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-2">Deliver</h3>
+            <p class="text-gray-600 dark:text-gray-300 text-sm">Hot, fresh food delivered to your doorstep</p>
+        </div>
+    </div>
+</div>
+
+<!-- Our Story Timeline -->
+<div class="max-w-5xl mx-auto px-6 py-16">
+    <h2 class="text-4xl font-bold text-center text-gray-800 dark:text-amber-100 mb-16 animate-fade-up">
+        Our Journey
+    </h2>
+    <div class="space-y-8">
+        <div class="story-card rounded-2xl p-6 flex items-start gap-6 animate-fade-up delay-100">
+            <div class="flex-shrink-0 w-20 h-20 bg-gradient-to-br from-orange-400 to-amber-500 rounded-2xl flex items-center justify-center text-white text-2xl font-bold">
+                2019
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-2">The Beginning</h3>
+                <p class="text-gray-600 dark:text-gray-300">Started as a small home kitchen with just 5 signature dishes and a dream to share our love for food.</p>
+            </div>
+        </div>
+        <div class="story-card rounded-2xl p-6 flex items-start gap-6 animate-fade-up delay-200">
+            <div class="flex-shrink-0 w-20 h-20 bg-gradient-to-br from-orange-400 to-amber-500 rounded-2xl flex items-center justify-center text-white text-2xl font-bold">
+                2020
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-2">Going Digital</h3>
+                <p class="text-gray-600 dark:text-gray-300">Launched our online platform during the pandemic, reaching 10,000 customers in the first month.</p>
+            </div>
+        </div>
+        <div class="story-card rounded-2xl p-6 flex items-start gap-6 animate-fade-up delay-300">
+            <div class="flex-shrink-0 w-20 h-20 bg-gradient-to-br from-orange-400 to-amber-500 rounded-2xl flex items-center justify-center text-white text-2xl font-bold">
+                2022
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-2">Expansion</h3>
+                <p class="text-gray-600 dark:text-gray-300">Opened 3 cloud kitchens across Mumbai and expanded our menu to 100+ dishes.</p>
+            </div>
+        </div>
+        <div class="story-card rounded-2xl p-6 flex items-start gap-6 animate-fade-up delay-400">
+            <div class="flex-shrink-0 w-20 h-20 bg-gradient-to-br from-orange-400 to-amber-500 rounded-2xl flex items-center justify-center text-white text-2xl font-bold">
+                2024
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-2">Today</h3>
+                <p class="text-gray-600 dark:text-gray-300">Serving 50,000+ happy customers with 200+ dishes, committed to quality and innovation.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Team Section -->
+<div class="max-w-7xl mx-auto px-6 py-16">
+    <h2 class="text-4xl font-bold text-center text-gray-800 dark:text-amber-100 mb-4 animate-fade-up">
+        Meet Our Team
+    </h2>
+    <p class="text-center text-gray-600 dark:text-gray-300 mb-16 max-w-2xl mx-auto animate-fade-up delay-100">
+        The passionate people behind every delicious meal
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="team-card rounded-3xl p-8 text-center animate-fade-up delay-100">
+            <div class="team-image mx-auto mb-6 bg-gradient-to-br from-orange-300 to-amber-400 flex items-center justify-center text-5xl">
+                👨‍🍳
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-1">Chef Rajesh</h3>
+            <p class="text-orange-600 dark:text-orange-400 font-semibold mb-3">Head Chef</p>
+            <p class="text-gray-600 dark:text-gray-300 text-sm">20+ years of culinary excellence, specializing in Indian and Continental cuisine.</p>
+        </div>
+        <div class="team-card rounded-3xl p-8 text-center animate-fade-up delay-200">
+            <div class="team-image mx-auto mb-6 bg-gradient-to-br from-orange-300 to-amber-400 flex items-center justify-center text-5xl">
+                👩‍💼
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-1">Priya Sharma</h3>
+            <p class="text-orange-600 dark:text-orange-400 font-semibold mb-3">Founder & CEO</p>
+            <p class="text-gray-600 dark:text-gray-300 text-sm">Food entrepreneur with a vision to revolutionize the dining experience in India.</p>
+        </div>
+        <div class="team-card rounded-3xl p-8 text-center animate-fade-up delay-300">
+            <div class="team-image mx-auto mb-6 bg-gradient-to-br from-orange-300 to-amber-400 flex items-center justify-center text-5xl">
+                👨‍🍳
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-1">Chef Maria</h3>
+            <p class="text-orange-600 dark:text-orange-400 font-semibold mb-3">Pastry Chef</p>
+            <p class="text-gray-600 dark:text-gray-300 text-sm">Award-winning pastry chef creating desserts that are works of art.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Testimonials -->
+<div class="max-w-6xl mx-auto px-6 py-16">
+    <h2 class="text-4xl font-bold text-center text-gray-800 dark:text-amber-100 mb-16 animate-fade-up">
+        What Our Customers Say
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="testimonial-card rounded-2xl p-6 animate-fade-up delay-100">
+            <div class="flex items-center gap-1 mb-4">
+                <span class="text-2xl">⭐⭐⭐⭐⭐</span>
+            </div>
+            <p class="text-gray-600 dark:text-gray-300 mb-4 italic">"The best food delivery service in Mumbai! The butter chicken is absolutely divine and always arrives hot."</p>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-gradient-to-br from-orange-400 to-amber-500 rounded-full flex items-center justify-center text-white font-bold">A</div>
+                <div>
+                    <p class="font-bold text-gray-800 dark:text-amber-100">Amit Patel</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Regular Customer</p>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card rounded-2xl p-6 animate-fade-up delay-200">
+            <div class="flex items-center gap-1 mb-4">
+                <span class="text-2xl">⭐⭐⭐⭐⭐</span>
+            </div>
+            <p class="text-gray-600 dark:text-gray-300 mb-4 italic">"FlavorVault has become our family's go-to for weekend dinners. Quality is consistently amazing!"</p>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-gradient-to-br from-orange-400 to-amber-500 rounded-full flex items-center justify-center text-white font-bold">S</div>
+                <div>
+                    <p class="font-bold text-gray-800 dark:text-amber-100">Sneha Gupta</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Food Enthusiast</p>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card rounded-2xl p-6 animate-fade-up delay-300">
+            <div class="flex items-center gap-1 mb-4">
+                <span class="text-2xl">⭐⭐⭐⭐⭐</span>
+            </div>
+            <p class="text-gray-600 dark:text-gray-300 mb-4 italic">"Used them for my office party catering. Professional service and everyone loved the food!"</p>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-gradient-to-br from-orange-400 to-amber-500 rounded-full flex items-center justify-center text-white font-bold">R</div>
+                <div>
+                    <p class="font-bold text-gray-800 dark:text-amber-100">Rahul Mehta</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Business Client</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Why Choose Us -->
+<div class="max-w-7xl mx-auto px-6 py-16">
+    <h2 class="text-4xl font-bold text-center text-gray-800 dark:text-amber-100 mb-16 animate-fade-up">
+        Why Choose FlavorVault?
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="feature-card text-center animate-fade-up delay-100">
+            <div class="feature-icon mx-auto mb-6">🥗</div>
+            <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-2">Fresh Ingredients</h3>
+            <p class="text-gray-600 dark:text-gray-300 text-sm">Sourced daily from local farms and trusted suppliers</p>
+        </div>
+        <div class="feature-card text-center animate-fade-up delay-200">
+            <div class="feature-icon mx-auto mb-6">⚡</div>
+            <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-2">Fast Delivery</h3>
+            <p class="text-gray-600 dark:text-gray-300 text-sm">Hot food at your door in 30-45 minutes guaranteed</p>
+        </div>
+        <div class="feature-card text-center animate-fade-up delay-300">
+            <div class="feature-icon mx-auto mb-6">🏆</div>
+            <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-2">Award Winning</h3>
+            <p class="text-gray-600 dark:text-gray-300 text-sm">Recognized as Mumbai's Best Food Platform 2023</p>
+        </div>
+        <div class="feature-card text-center animate-fade-up delay-400">
+            <div class="feature-icon mx-auto mb-6">💚</div>
+            <h3 class="text-xl font-bold text-gray-800 dark:text-amber-100 mb-2">Eco-Friendly</h3>
+            <p class="text-gray-600 dark:text-gray-300 text-sm">Sustainable packaging and zero-waste kitchen practices</p>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div class="max-w-4xl mx-auto px-6 py-16 text-center">
+    <div class="story-card rounded-3xl p-12 animate-fade-up">
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-800 dark:text-amber-100 mb-4">
+            Ready to Taste the Difference?
+        </h2>
+        <p class="text-gray-600 dark:text-gray-300 mb-8 text-lg">
+            Join 50,000+ happy customers and discover why FlavorVault is Mumbai's favorite food destination.
+        </p>
+        <a href="{% url 'myapp:index' %}" class="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold rounded-2xl text-lg hover:shadow-2xl hover:shadow-orange-500/30 transition-all duration-300 hover:-translate-y-1">
+            <span>Order Now</span>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+        </a>
+    </div>
+</div>
+
+<script>
+    // Animated counters
+    const counters = document.querySelectorAll('.counter');
+    const speed = 200;
+
+    const animateCounters = () => {
+        counters.forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            const count = +counter.innerText;
+            const inc = target / speed;
+
+            if (count < target) {
+                counter.innerText = Math.ceil(count + inc);
+                setTimeout(animateCounters, 20);
+            } else {
+                counter.innerText = target.toLocaleString() + (target > 1000 ? '+' : '');
+            }
+        });
+    };
+
+    // Trigger counters when in view
+    const observerOptions = {
+        threshold: 0.5
+    };
+
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCounters();
+                counterObserver.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+
+    counters.forEach(counter => {
+        counterObserver.observe(counter.parentElement);
+    });
+
+    // Scroll animations
+    const scrollObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.animate-fade-up').forEach(el => {
+        scrollObserver.observe(el);
+    });
+</script>
+{% endblock %}

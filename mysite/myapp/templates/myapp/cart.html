@@ -1,0 +1,797 @@
+{% extends 'myapp/base.html' %}
+{% load custom_filters %}
+{% block body %}
+
+<style>
+    /* Premium Cart Styles */
+    .cart-item {
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .cart-item:hover {
+        transform: translateX(10px);
+        box-shadow: 0 10px 40px rgba(245, 126, 32, 0.15);
+    }
+
+    .quantity-btn {
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .quantity-btn:hover {
+        transform: scale(1.15);
+    }
+
+    .quantity-btn:active {
+        transform: scale(0.95);
+    }
+
+    .remove-btn {
+        transition: all 0.3s ease;
+    }
+
+    .remove-btn:hover {
+        transform: scale(1.1) rotate(90deg);
+        color: #ef4444;
+    }
+
+    .cart-empty {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .slide-in {
+        animation: slideInUp 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        opacity: 0;
+    }
+
+    .slide-in:nth-child(1) { animation-delay: 0.1s; }
+    .slide-in:nth-child(2) { animation-delay: 0.15s; }
+    .slide-in:nth-child(3) { animation-delay: 0.2s; }
+    .slide-in:nth-child(4) { animation-delay: 0.25s; }
+    .slide-in:nth-child(5) { animation-delay: 0.3s; }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .checkout-btn {
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .checkout-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(245, 126, 32, 0.4);
+    }
+
+    .saved-item-card {
+        transition: all 0.3s ease;
+    }
+
+    .saved-item-card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Dark Mode Styles - Matching Index Page */
+    body.dark-mode .min-h-screen {
+        background: linear-gradient(135deg, #1c1917 0%, #292524 50%, #1c1917 100%);
+    }
+
+    body.dark-mode .cart-item {
+        background: linear-gradient(145deg, #292524 0%, #1c1917 100%);
+        border-color: rgba(251, 191, 36, 0.15);
+    }
+
+    body.dark-mode .cart-item h3 {
+        color: #fef3c7 !important;
+    }
+
+    body.dark-mode .cart-item p {
+        color: #d6d3d1 !important;
+    }
+
+    body.dark-mode .cart-item .text-gray-800 {
+        color: #fef3c7 !important;
+    }
+
+    body.dark-mode .cart-item .text-gray-500 {
+        color: #a8a29e !important;
+    }
+
+    body.dark-mode .cart-item .text-gray-700 {
+        color: #fef3c7 !important;
+    }
+
+    body.dark-mode .cart-item .text-gray-600 {
+        color: #d6d3d1 !important;
+    }
+
+    body.dark-mode .quantity-btn {
+        background: #292524;
+        color: #fef3c7;
+        border-color: rgba(251, 191, 36, 0.2);
+    }
+
+    body.dark-mode .quantity-btn:hover {
+        background: #44403c;
+        border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    body.dark-mode .quantity-btn.bg-orange-500 {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    body.dark-mode .quantity-btn.bg-orange-500:hover {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    }
+
+    body.dark-mode .quantity-btn.text-orange-600 {
+        color: #fbbf24 !important;
+    }
+
+    body.dark-mode .quantity-btn.text-orange-600:hover {
+        background: rgba(251, 191, 36, 0.2);
+    }
+
+    body.dark-mode .bg-gradient-to-r.from-orange-50.to-amber-50 {
+        background: linear-gradient(to right, rgba(41, 37, 36, 0.9), rgba(28, 25, 23, 0.8)) !important;
+    }
+
+    body.dark-mode .text-orange-600 {
+        color: #fbbf24 !important;
+    }
+
+    body.dark-mode .text-orange-700 {
+        color: #f59e0b !important;
+    }
+
+    body.dark-mode .bg-white {
+        background: linear-gradient(145deg, #292524 0%, #1c1917 100%) !important;
+    }
+
+    body.dark-mode .border-orange-100 {
+        border-color: rgba(251, 191, 36, 0.15) !important;
+    }
+
+    body.dark-mode .border-orange-200 {
+        border-color: rgba(251, 191, 36, 0.2) !important;
+    }
+
+    body.dark-mode .shadow-lg {
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    body.dark-mode .shadow-2xl {
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    body.dark-mode .saved-item-card {
+        background: linear-gradient(135deg, #292524 0%, #1c1917 100%);
+        border-color: rgba(251, 191, 36, 0.15);
+    }
+
+    body.dark-mode .saved-item-card h3 {
+        color: #fef3c7 !important;
+    }
+
+    body.dark-mode .saved-item-card .text-orange-600 {
+        color: #fbbf24 !important;
+    }
+
+    body.dark-mode .saved-item-card .bg-orange-100 {
+        background: rgba(251, 191, 36, 0.2) !important;
+    }
+
+    body.dark-mode .saved-item-card .text-orange-600 {
+        color: #fbbf24 !important;
+    }
+
+    body.dark-mode .saved-item-card .bg-red-100 {
+        background: rgba(239, 68, 68, 0.2) !important;
+    }
+
+    body.dark-mode .saved-item-card .text-red-600 {
+        color: #ef4444 !important;
+    }
+
+    body.dark-mode .saved-item-card .hover\:bg-orange-200:hover {
+        background: rgba(251, 191, 36, 0.3) !important;
+    }
+
+    body.dark-mode .saved-item-card .hover\:bg-red-200:hover {
+        background: rgba(239, 68, 68, 0.3) !important;
+    }
+
+    body.dark-mode h1 {
+        color: #fef3c7 !important;
+    }
+
+    body.dark-mode h2 {
+        color: #fef3c7 !important;
+    }
+
+    body.dark-mode .text-gray-600 {
+        color: #d6d3d1 !important;
+    }
+
+    body.dark-mode .text-gray-700 {
+        color: #fef3c7 !important;
+    }
+
+    body.dark-mode .text-gray-800 {
+        color: #fef3c7 !important;
+    }
+
+    body.dark-mode .cart-empty h2 {
+        color: #fef3c7 !important;
+    }
+
+    body.dark-mode .cart-empty p {
+        color: #d6d3d1 !important;
+    }
+
+    body.dark-mode .bg-red-50 {
+        background: rgba(239, 68, 68, 0.2) !important;
+    }
+
+    body.dark-mode .text-red-600 {
+        color: #ef4444 !important;
+    }
+
+    body.dark-mode .hover\:bg-red-100:hover {
+        background: rgba(239, 68, 68, 0.3) !important;
+    }
+
+    body.dark-mode .bg-blue-50 {
+        background: rgba(59, 130, 246, 0.2) !important;
+    }
+
+    body.dark-mode .text-blue-600 {
+        color: #3b82f6 !important;
+    }
+
+    body.dark-mode .hover\:bg-blue-100:hover {
+        background: rgba(59, 130, 246, 0.3) !important;
+    }
+
+    body.dark-mode .bg-green-600 {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+    }
+
+    body.dark-mode .text-green-600 {
+        color: #4ade80 !important;
+    }
+
+    body.dark-mode .text-transparent.bg-clip-text.bg-gradient-to-r.from-orange-600.to-amber-600 {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* Coupon Styles */
+    .coupon-section {
+        transition: all 0.3s ease;
+    }
+
+    .coupon-input {
+        transition: all 0.3s ease;
+    }
+
+    .coupon-input:focus {
+        transform: scale(1.02);
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+    }
+
+    .coupon-applied {
+        animation: couponPulse 0.5s ease;
+    }
+
+    @keyframes couponPulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    .coupon-message {
+        animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    body.dark-mode .coupon-section {
+        background: linear-gradient(145deg, #292524 0%, #1c1917 100%) !important;
+    }
+
+    body.dark-mode .coupon-input {
+        background: #1c1917;
+        color: #fef3c7;
+        border-color: rgba(251, 191, 36, 0.3);
+    }
+
+    body.dark-mode .coupon-input::placeholder {
+        color: #a8a29e;
+    }
+
+    /* Enhanced Coupon Button Styles */
+    #apply-coupon-btn {
+        position: relative;
+        overflow: hidden;
+    }
+
+    #apply-coupon-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: left 0.5s;
+    }
+
+    #apply-coupon-btn:hover::before {
+        left: 100%;
+    }
+
+    #apply-coupon-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    /* Responsive Coupon Section */
+    @media (max-width: 640px) {
+        .coupon-section {
+            padding: 1rem;
+        }
+        
+        #coupon-form {
+            gap: 0.75rem;
+        }
+        
+        #coupon-code {
+            font-size: 0.875rem;
+            padding: 0.75rem 1rem;
+        }
+        
+        #apply-coupon-btn {
+            padding: 0.75rem 1.5rem;
+            font-size: 0.875rem;
+            min-width: 100%;
+        }
+    }
+
+    /* Dark mode button enhancement */
+    body.dark-mode #apply-coupon-btn {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+
+    body.dark-mode #apply-coupon-btn:hover {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
+        box-shadow: 0 6px 20px rgba(251, 191, 36, 0.4);
+    }
+</style>
+
+
+
+<div class="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 py-12">
+    <div class="max-w-7xl mx-auto px-4">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-600 via-amber-600 to-yellow-600 mb-4">
+                🛒 Your Cart
+            </h1>
+            <p class="text-gray-600 text-lg">Review your delicious selections</p>
+        </div>
+        
+        {% if cart_items %}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Cart Items Column -->
+            <div class="lg:col-span-2 space-y-6">
+                {% for cart_item in cart_items %}
+                <div class="cart-item slide-in bg-white rounded-3xl p-6 shadow-lg border-2 border-orange-100">
+                    <div class="flex flex-col md:flex-row items-center gap-6">
+                        <!-- Item Image -->
+                        <div class="w-32 h-32 rounded-2xl overflow-hidden flex-shrink-0">
+                            <img src="{{ cart_item.item.item_image }}" alt="{{ cart_item.item.item_name }}" class="w-full h-full object-cover">
+                        </div>
+                        
+                        <!-- Item Details -->
+                        <div class="flex-1 text-center md:text-left">
+                            <h3 class="text-xl font-bold text-gray-800 uppercase tracking-wide mb-2">
+                                {{ cart_item.item.item_name }}
+                            </h3>
+                            <p class="text-gray-500 text-sm mb-3">
+                                {% if cart_item.item.dietary_type == 'veg' %}
+                                    <span class="text-green-600 font-semibold">🥬 Vegetarian</span>
+                                {% elif cart_item.item.dietary_type == 'non_veg' %}
+                                    <span class="text-red-600 font-semibold">🍖 Non-Veg</span>
+                                {% else %}
+                                    <span class="text-purple-600 font-semibold">🌱 Vegan</span>
+                                {% endif %}
+                            </p>
+                            <p class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-600">
+                                ₹{{ cart_item.item.item_price|discount:10 }}
+                            </p>
+                            <p class="text-sm text-gray-400 line-through">₹{{ cart_item.item.item_price }}</p>
+                        </div>
+                        
+                        <!-- Quantity Controls -->
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="flex items-center gap-3 bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl p-2">
+                                <form method="post" action="{% url 'myapp:update_cart_item' cart_item.item.id %}" class="update-cart-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="{{ cart_item.quantity|add:'-1' }}">
+                                    <button type="submit" class="quantity-btn w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center text-orange-600 font-bold hover:bg-orange-100">
+                                        -
+                                    </button>
+                                </form>
+                                
+                                <span class="w-12 text-center font-bold text-xl text-gray-800">{{ cart_item.quantity }}</span>
+                                
+                                <form method="post" action="{% url 'myapp:update_cart_item' cart_item.item.id %}" class="update-cart-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="{{ cart_item.quantity|add:'1' }}">
+                                    <button type="submit" class="quantity-btn w-10 h-10 rounded-full bg-orange-500 shadow-md flex items-center justify-center text-white font-bold hover:bg-orange-600">
+                                        +
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <!-- Subtotal -->
+                            <p class="text-lg font-bold text-gray-700">
+                                Subtotal: <span class="text-orange-600">₹{{ cart_item.subtotal|discounted_price:10 }}</span>
+                            </p>
+                        </div>
+                        
+                        <!-- Actions -->
+                        <div class="flex flex-col gap-2">
+                            <form method="post" action="{% url 'myapp:save_for_later' cart_item.item.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="px-4 py-2 text-sm font-semibold text-blue-600 bg-blue-50 rounded-full hover:bg-blue-100 transition-all">
+                                    💾 Save for Later
+                                </button>
+                            </form>
+                            
+                            <form method="post" action="{% url 'myapp:remove_from_cart' cart_item.item.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="remove-btn px-4 py-2 text-sm font-semibold text-red-600 bg-red-50 rounded-full hover:bg-red-100 transition-all">
+                                    🗑️ Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <!-- Clear Cart Button -->
+                <form method="post" action="{% url 'myapp:clear_cart' %}" class="text-center">
+                    {% csrf_token %}
+                    <button type="submit" class="px-6 py-3 text-red-600 font-semibold bg-red-50 rounded-full hover:bg-red-100 transition-all" onclick="return confirm('Are you sure you want to clear your cart?')">
+                        🗑️ Clear Cart
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Order Summary Column -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-3xl p-8 shadow-2xl border-2 border-orange-200 sticky top-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">📋 Order Summary</h2>
+                    
+                    <!-- Coupon Section -->
+                    <div class="coupon-section bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl p-4 mb-6 border border-orange-200">
+                        <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+                            🎟️ Have a coupon?
+                        </h3>
+                        
+                        <!-- Coupon Form -->
+                        <div id="coupon-form-container" class="{% if cart.coupon %}hidden{% endif %}">
+                            <form id="coupon-form" class="flex gap-2 items-stretch">
+                                {% csrf_token %}
+                                <input 
+                                    type="text" 
+                                    id="coupon-code" 
+                                    name="coupon_code" 
+                                    placeholder="Enter code" 
+                                    class="coupon-input w-36 px-3 py-2 rounded-lg border-2 border-orange-200 text-center font-semibold uppercase tracking-wider text-sm focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+                                    maxlength="5"
+                                >
+                                <button 
+                                    type="submit" 
+                                    id="apply-coupon-btn"
+                                    class="flex-1 px-4 py-2 bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 text-white font-bold text-sm rounded-lg hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer whitespace-nowrap shadow-md border border-orange-600/20"
+                                >
+                                    Apply
+                                </button>
+                            </form>
+                        </div>
+
+
+
+                        
+                        <!-- Applied Coupon Display -->
+                        <div id="applied-coupon" class="{% if not cart.coupon %}hidden{% endif %} coupon-applied">
+                            <div class="flex items-center justify-between bg-green-100 rounded-xl p-3 border border-green-300">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">✅</span>
+                                    <div>
+                                        <p class="font-bold text-green-800 text-sm">{{ cart.coupon.code|default:"" }}</p>
+                                        <p class="text-xs text-green-600">{{ cart.coupon_discount_percent|default:"0" }}% OFF Applied</p>
+                                    </div>
+                                </div>
+                                <button 
+                                    type="button" 
+                                    id="remove-coupon-btn"
+                                    class="text-red-500 hover:text-red-700 font-bold text-sm px-2 py-1 rounded hover:bg-red-100 transition-all"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Coupon Message -->
+                        <div id="coupon-message" class="hidden coupon-message mt-3 text-sm font-semibold text-center"></div>
+                    </div>
+                    
+                    <div class="space-y-4 mb-6">
+                        <div class="flex justify-between text-gray-600">
+                            <span>Items ({{ cart.total_items }})</span>
+                            <span class="font-semibold" id="summary-subtotal">₹{{ cart.subtotal }}</span>
+                        </div>
+                        
+                        <!-- Discount Row (shown when coupon applied) -->
+                        <div id="discount-row" class="flex justify-between text-green-600 {% if not cart.coupon %}hidden{% endif %}">
+                            <span>Discount <span id="discount-percent">{{ cart.coupon_discount_percent|default:"0" }}%</span></span>
+                            <span class="font-semibold" id="discount-amount">-₹{{ cart.discount_amount|floatformat:2 }}</span>
+                        </div>
+                        
+                        <div class="flex justify-between text-gray-600">
+                            <span>Tax (0%)</span>
+                            <span class="font-semibold">₹0</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Delivery</span>
+                            <span class="font-semibold text-green-600">FREE</span>
+                        </div>
+                        <hr class="border-orange-200">
+                        <div class="flex justify-between text-xl font-bold text-gray-800">
+                            <span>Total</span>
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-600" id="summary-total">₹{{ cart.total|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Checkout Button -->
+                    <button class="checkout-btn w-full py-4 bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 text-white font-bold rounded-2xl shadow-lg mb-4">
+                        🚀 Proceed to Checkout
+                    </button>
+                    
+                    <!-- Continue Shopping -->
+                    <a href="{% url 'myapp:index' %}" class="block text-center py-3 text-orange-600 font-semibold hover:text-orange-700 transition-all">
+                        ← Continue Shopping
+                    </a>
+                </div>
+            </div>
+
+        </div>
+        
+        {% else %}
+        <!-- Empty Cart -->
+        <div class="text-center py-20">
+            <div class="cart-empty text-9xl mb-6">🛒</div>
+            <h2 class="text-3xl font-bold text-gray-700 mb-4">Your Cart is Empty</h2>
+            <p class="text-gray-500 text-lg mb-8">Looks like you haven't added any delicious items yet!</p>
+            <a href="{% url 'myapp:index' %}" class="inline-block px-8 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold rounded-full hover:shadow-2xl transition-all transform hover:scale-105">
+                🍽️ Browse Menu
+            </a>
+        </div>
+        {% endif %}
+        
+        <!-- Saved for Later Section -->
+        {% if saved_items %}
+        <div class="mt-16">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">💾 Saved for Later</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for saved in saved_items %}
+                <div class="saved-item-card bg-white rounded-2xl p-4 shadow-lg">
+                    <div class="flex gap-4">
+                        <img src="{{ saved.item.item_image }}" alt="{{ saved.item.item_name }}" class="w-24 h-24 rounded-xl object-cover">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-800 uppercase text-sm">{{ saved.item.item_name }}</h3>
+                            <p class="text-orange-600 font-bold">₹{{ saved.item.item_price }}</p>
+                            <div class="flex gap-2 mt-2">
+                                <form method="post" action="{% url 'myapp:move_to_cart' saved.item.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="px-3 py-1 text-xs font-semibold bg-orange-100 text-orange-600 rounded-full hover:bg-orange-200">
+                                        🛒 Move to Cart
+                                    </button>
+                                </form>
+                                <form method="post" action="{% url 'myapp:remove_saved_item' saved.item.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="px-3 py-1 text-xs font-semibold bg-red-100 text-red-600 rounded-full hover:bg-red-200">
+                                        ✕
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+{% endif %}
+    </div>
+</div>
+
+<!-- Coupon JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const couponForm = document.getElementById('coupon-form');
+    const couponCodeInput = document.getElementById('coupon-code');
+    const applyBtn = document.getElementById('apply-coupon-btn');
+    const removeBtn = document.getElementById('remove-coupon-btn');
+    const couponFormContainer = document.getElementById('coupon-form-container');
+    const appliedCouponDiv = document.getElementById('applied-coupon');
+    const couponMessage = document.getElementById('coupon-message');
+    const discountRow = document.getElementById('discount-row');
+    const discountPercent = document.getElementById('discount-percent');
+    const discountAmount = document.getElementById('discount-amount');
+    const summaryTotal = document.getElementById('summary-total');
+    const summarySubtotal = document.getElementById('summary-subtotal');
+    
+    // Get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    const csrftoken = getCookie('csrftoken');
+    
+    // Show message function
+    function showMessage(message, isSuccess) {
+        couponMessage.textContent = message;
+        couponMessage.className = 'coupon-message mt-3 text-sm font-semibold text-center ' + 
+            (isSuccess ? 'text-green-600' : 'text-red-600');
+        couponMessage.classList.remove('hidden');
+        
+        // Hide message after 3 seconds
+        setTimeout(() => {
+            couponMessage.classList.add('hidden');
+        }, 3000);
+    }
+    
+    // Apply coupon
+    couponForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const code = couponCodeInput.value.trim().toUpperCase();
+        if (!code) {
+            showMessage('Please enter a coupon code', false);
+            return;
+        }
+        
+        // Disable button and show loading
+        applyBtn.disabled = true;
+        applyBtn.textContent = '...';
+        
+        fetch('{% url "myapp:apply_coupon" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'coupon_code=' + encodeURIComponent(code)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update UI for applied coupon
+                couponFormContainer.classList.add('hidden');
+                appliedCouponDiv.classList.remove('hidden');
+                appliedCouponDiv.querySelector('.font-bold').textContent = data.coupon_code;
+                appliedCouponDiv.querySelector('.text-xs').textContent = data.discount_percent + '% OFF Applied';
+                
+                // Update discount row
+                discountRow.classList.remove('hidden');
+                discountPercent.textContent = data.discount_percent + '%';
+                discountAmount.textContent = '-₹' + parseFloat(data.discount_amount).toFixed(2);
+                
+                // Update totals
+                summaryTotal.textContent = '₹' + parseFloat(data.new_total).toFixed(2);
+                
+                showMessage(data.message, true);
+                
+                // Clear input
+                couponCodeInput.value = '';
+            } else {
+                showMessage(data.message, false);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showMessage('Something went wrong. Please try again.', false);
+        })
+        .finally(() => {
+            applyBtn.disabled = false;
+            applyBtn.textContent = 'Apply';
+        });
+    });
+    
+    // Remove coupon
+    removeBtn.addEventListener('click', function() {
+        removeBtn.disabled = true;
+        
+        fetch('{% url "myapp:remove_coupon" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update UI for removed coupon
+                couponFormContainer.classList.remove('hidden');
+                appliedCouponDiv.classList.add('hidden');
+                
+                // Hide discount row
+                discountRow.classList.add('hidden');
+                
+                // Update totals
+                summaryTotal.textContent = '₹' + parseFloat(data.new_total).toFixed(2);
+                
+                showMessage(data.message, true);
+            } else {
+                showMessage(data.message, false);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showMessage('Something went wrong. Please try again.', false);
+        })
+        .finally(() => {
+            removeBtn.disabled = false;
+        });
+    });
+    
+    // Auto-uppercase coupon input
+    couponCodeInput.addEventListener('input', function() {
+        this.value = this.value.toUpperCase();
+    });
+});
+</script>
+
+{% endblock %}

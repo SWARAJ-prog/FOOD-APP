@@ -1,0 +1,92 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static %}
+
+{% block content %}
+<div id="content-main">
+    <h1>{{ title }}</h1>
+    
+    <div class="module aligned">
+        <form method="post">
+            {% csrf_token %}
+            
+            <fieldset class="module aligned">
+                {% for field in form %}
+                <div class="form-row{% if field.errors %} errors{% endif %}">
+                    <div class="field-box{% if field.field.required %} required{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <p class="help">{{ field.help_text }}</p>
+                        {% endif %}
+                        {% if field.errors %}
+                        <ul class="errorlist">
+                            {% for error in field.errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </fieldset>
+            
+            <div class="submit-row">
+                <input type="submit" name="apply" value="{{ action }}" class="default" />
+                <a href="{% url 'admin:myapp_coupon_changelist' %}" class="button cancel-link">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .form-row {
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+    .form-row label {
+        display: inline-block;
+        width: 200px;
+        font-weight: bold;
+    }
+    .form-row input, .form-row select, .form-row textarea {
+        padding: 5px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+    }
+    .help {
+        color: #666;
+        font-size: 12px;
+        margin: 5px 0 0 200px;
+    }
+    .errorlist {
+        color: #ba2121;
+        margin: 5px 0 0 200px;
+    }
+    .submit-row {
+        padding: 10px 0;
+        margin-top: 20px;
+    }
+    .submit-row input {
+        background: #417690;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    .submit-row input:hover {
+        background: #205067;
+    }
+    .cancel-link {
+        background: #999;
+        color: white;
+        padding: 10px 20px;
+        text-decoration: none;
+        border-radius: 4px;
+        margin-left: 10px;
+    }
+    .cancel-link:hover {
+        background: #666;
+    }
+</style>
+{% endblock %}
