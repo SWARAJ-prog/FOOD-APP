@@ -6,6 +6,8 @@ from django import forms
 from django.http import HttpResponse
 from django.utils import timezone
 from .models import Item, Coupon
+from .models import Review, DeliveryAddress, FoodCategory, ItemTag
+from .models import FavoriteItem, RecentlyViewed, OrderStatusHistory
 
 
 class BulkCouponForm(forms.Form):
@@ -141,3 +143,58 @@ class CouponAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Item)
+
+
+# ===================== NEW FEATURES ADMIN =====================
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ['item', 'user', 'rating', 'is_verified_purchase', 'helpful_count', 'created_at']
+    list_filter = ['rating', 'is_verified_purchase', 'created_at']
+    search_fields = ['item__item_name', 'user__username', 'comment']
+    readonly_fields = ['created_at', 'updated_at']
+
+
+@admin.register(DeliveryAddress)
+class DeliveryAddressAdmin(admin.ModelAdmin):
+    list_display = ['full_name', 'user', 'address_type', 'city', 'state', 'is_default', 'is_active']
+    list_filter = ['address_type', 'is_default', 'is_active', 'city', 'state']
+    search_fields = ['full_name', 'user__username', 'address_line1', 'city']
+    list_editable = ['is_default', 'is_active']
+
+
+@admin.register(FoodCategory)
+class FoodCategoryAdmin(admin.ModelAdmin):
+    list_display = ['name', 'icon', 'display_order', 'is_active', 'get_item_count']
+    list_editable = ['display_order', 'is_active']
+    prepopulated_fields = {'slug': ('name',)}
+    search_fields = ['name', 'description']
+
+
+@admin.register(ItemTag)
+class ItemTagAdmin(admin.ModelAdmin):
+    list_display = ['name', 'tag_type', 'icon', 'color', 'is_active']
+    list_editable = ['icon', 'color', 'is_active']
+    prepopulated_fields = {'slug': ('name',)}
+    search_fields = ['name', 'tag_type']
+
+
+@admin.register(FavoriteItem)
+class FavoriteItemAdmin(admin.ModelAdmin):
+    list_display = ['user', 'item', 'added_at']
+    list_filter = ['added_at']
+    search_fields = ['user__username', 'item__item_name']
+
+
+@admin.register(RecentlyViewed)
+class RecentlyViewedAdmin(admin.ModelAdmin):
+    list_display = ['user', 'session_key', 'item', 'viewed_at']
+    list_filter = ['viewed_at']
+    search_fields = ['user__username', 'item__item_name']
+
+
+@admin.register(OrderStatusHistory)
+class OrderStatusHistoryAdmin(admin.ModelAdmin):
+    list_display = ['order', 'status', 'updated_by', 'created_at']
+    list_filter = ['status', 'created_at']
+    search_fields = ['order__id', 'status', 'notes']

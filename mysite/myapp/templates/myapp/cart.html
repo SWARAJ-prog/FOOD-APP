@@ -583,9 +583,9 @@
                     </div>
                     
                     <!-- Checkout Button -->
-                    <button class="checkout-btn w-full py-4 bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 text-white font-bold rounded-2xl shadow-lg mb-4">
+                    <a href="{% url 'myapp:checkout' %}" class="checkout-btn block w-full py-4 bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 text-white font-bold rounded-2xl shadow-lg mb-4 text-center hover:shadow-xl transition-all">
                         🚀 Proceed to Checkout
-                    </button>
+                    </a>
                     
                     <!-- Continue Shopping -->
                     <a href="{% url 'myapp:index' %}" class="block text-center py-3 text-orange-600 font-semibold hover:text-orange-700 transition-all">

@@ -1,0 +1,1202 @@
+{% extends 'myapp/base.html' %}
+{% load custom_filters %}
+{% block body %}
+
+<style>
+    :root {
+        --transition-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        --transition-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --primary: #f59e0b;
+        --primary-dark: #d97706;
+        --success: #22c55e;
+        --warning: #eab308;
+        --info: #3b82f6;
+        --purple: #8b5cf6;
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-40px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes fadeInScale {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-8px); }
+    }
+
+    @keyframes pulse-ring {
+        0% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    @keyframes glow-pulse {
+        0%, 100% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.4); }
+        50% { box-shadow: 0 0 40px rgba(245, 158, 11, 0.8); }
+    }
+
+    @keyframes count-pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    @keyframes confetti-fall {
+        0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    @keyframes gradient-shift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    @keyframes wave {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+
+    @keyframes morph-icon {
+        0%, 100% { transform: scale(1) rotate(0deg); }
+        25% { transform: scale(1.2) rotate(-10deg); }
+        75% { transform: scale(1.2) rotate(10deg); }
+    }
+
+    @keyframes status-glow {
+        0%, 100% { filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.5)); }
+        50% { filter: drop-shadow(0 0 25px rgba(245, 158, 11, 0.9)); }
+    }
+
+    @keyframes ripple {
+        0% { transform: scale(0.8); opacity: 1; }
+        100% { transform: scale(2.5); opacity: 0; }
+    }
+
+    @keyframes slide-in-right {
+        from { opacity: 0; transform: translateX(50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes ping-simple {
+        0% { transform: scale(1); opacity: 1; }
+        75%, 100% { transform: scale(2); opacity: 0; }
+    }
+
+    /* Main Container */
+    .tracking-page {
+        animation: slideInUp 0.6s var(--transition-smooth) forwards;
+    }
+
+    /* Hero Header */
+    .hero-header {
+        animation: slideInLeft 1s var(--transition-smooth) forwards;
+        background: linear-gradient(135deg, #1c1917 0%, #292524 50%, #1c1917 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: 
+            radial-gradient(circle at 20% 80%, rgba(245, 158, 11, 0.15) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(251, 191, 36, 0.1) 0%, transparent 50%);
+        animation: gradient-shift 8s ease infinite;
+        background-size: 200% 200%;
+    }
+
+    .hero-header h1 {
+        animation: fadeInScale 1.2s var(--transition-smooth) 0.2s forwards;
+        opacity: 0;
+    }
+
+    /* Glass Card */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255,);
+        box 0.3-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+    }
+
+    body.dark-mode .glass-card {
+        background: rgba(41, 37, 36, 0.8);
+        border-color: rgba(251, 191, 36, 0.15);
+    }
+
+    /* Progress Ring */
+    .progress-ring-container {
+        position: relative;
+        width: 200px;
+        height: 200px;
+    }
+
+    .progress-ring {
+        transform: rotate(-90deg);
+    }
+
+    .progress-ring-circle {
+        transition: stroke-dashoffset 1s var(--transition-smooth);
+        filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.5));
+    }
+
+    .progress-ring-center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+    }
+
+    .eta-number {
+        font-size: 3rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: count-pulse 2s ease-in-out infinite;
+    }
+
+    body.dark-mode .eta-number {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* Status Timeline */
+    .status-timeline {
+        position: relative;
+    }
+
+    .status-timeline::before {
+        content: '';
+        position: absolute;
+        left: 24px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(to bottom, #f59e0b, #d97706, #e5e7eb);
+    }
+
+    body.dark-mode .status-timeline::before {
+        background: linear-gradient(to bottom, #f59e0b, #d97706, #4b5563);
+    }
+
+    .timeline-item {
+        position: relative;
+        padding-left: 60px;
+        padding-bottom: 24px;
+        animation: slide-in-right 0.5s var(--transition-smooth) forwards;
+        opacity: 0;
+    }
+
+    .timeline-item:nth-child(1) { animation-delay: 0.1s; }
+    .timeline-item:nth-child(2) { animation-delay: 0.2s; }
+    .timeline-item:nth-child(3) { animation-delay: 0.3s; }
+    .timeline-item:nth-child(4) { animation-delay: 0.4s; }
+    .timeline-item:nth-child(5) { animation-delay: 0.5s; }
+
+    .timeline-dot {
+        position: absolute;
+        left: 12px;
+        top: 0;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #e5e7eb;
+        border: 3px solid white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
+        transition: all 0.4s var(--transition-smooth);
+    }
+
+    body.dark-mode .timeline-dot {
+        background: #4b5563;
+        border-color: #1f2937;
+    }
+
+    .timeline-item.completed .timeline-dot {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        animation: glow-pulse 2s ease-in-out infinite;
+    }
+
+    .timeline-item.active .timeline-dot {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        animation: morph-icon 1s ease-in-out infinite, glow-pulse 1.5s ease-in-out infinite;
+        box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+    }
+
+    .timeline-content {
+        background: white;
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s var(--transition-smooth);
+    }
+
+    body.dark-mode .timeline-content {
+        background: #292524;
+    }
+
+    .timeline-item:hover .timeline-content {
+        transform: translateX(5px);
+        box-shadow: 0 8px 25px rgba(245, 158, 11, 0.15);
+    }
+
+    /* Delivery Partner Card */
+    .partner-card {
+        background: linear-gradient(135deg, #fff 0%, #fef3e2 100%);
+        border: 2px solid rgba(245, 158, 11, 0.2);
+        transition: all 0.4s var(--transition-smooth);
+    }
+
+    body.dark-mode .partner-card {
+        background: linear-gradient(135deg, #292524 0%, #1c1917 100%);
+        border-color: rgba(251, 191, 36, 0.2);
+    }
+
+    .partner-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(245, 158, 11, 0.2);
+    }
+
+    .partner-avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .contact-btn {
+        transition: all 0.3s var(--transition-smooth);
+    }
+
+    .contact-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .contact-btn:active {
+        transform: scale(0.95);
+    }
+
+    /* Floating Particles */
+    .particles-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+    }
+
+    .food-particle {
+        position: absolute;
+        font-size: 24px;
+        opacity: 0.1;
+        animation: float-particle 15s infinite linear;
+    }
+
+    @keyframes float-particle {
+        0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+        10% { opacity: 0.1; }
+        90% { opacity: 0.1; }
+        100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Enhanced Status Steps */
+    .enhanced-steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        padding: 0 10px;
+    }
+
+    .enhanced-steps::before {
+        content: '';
+        position: absolute;
+        top: 28px;
+        left: 50px;
+        right: 50px;
+        height: 4px;
+        background: #e5e7eb;
+        border-radius: 2px;
+    }
+
+    body.dark-mode .enhanced-steps::before {
+        background: #4b5563;
+    }
+
+    .enhanced-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .enhanced-step-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: white;
+        border: 4px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: all 0.4s var(--transition-smooth);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    body.dark-mode .enhanced-step-icon {
+        background: #1f2937;
+        border-color: #4b5563;
+    }
+
+    .enhanced-step.completed .enhanced-step-icon {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        border-color: #22c55e;
+        animation: glow-pulse 2s ease-in-out infinite;
+    }
+
+    .enhanced-step.active .enhanced-step-icon {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        border-color: #f59e0b;
+        animation: morph-icon 1s ease-in-out infinite, glow-pulse 1.5s ease-in-out infinite;
+        box-shadow: 0 0 30px rgba(245, 158, 11, 0.5);
+        transform: scale(1.1);
+    }
+
+    .enhanced-step-label {
+        margin-top: 8px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #9ca3af;
+        text-align: center;
+        transition: color 0.3s;
+    }
+
+    body.dark-mode .enhanced-step-label {
+        color: #6b7280;
+    }
+
+    .enhanced-step.active .enhanced-step-label {
+        color: #f59e0b;
+    }
+
+    .enhanced-step.completed .enhanced-step-label {
+        color: #22c55e;
+    }
+
+    /* Delivery Animation */
+    .delivery-scene {
+        position: relative;
+        height: 120px;
+        background: linear-gradient(135deg, #fef3e2 0%, #fde8d0 100%);
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    body.dark-mode .delivery-scene {
+        background: linear-gradient(135deg, #292524 0%, #1c1917 100%);
+    }
+
+    .road {
+        position: absolute;
+        bottom: 20px;
+        left: 0;
+        right: 0;
+        height: 8px;
+        background: #d1d5db;
+    }
+
+    body.dark-mode .road {
+        background: #4b5563;
+    }
+
+    .road-line {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 200%;
+        height: 4px;
+        background: repeating-linear-gradient(90deg, white 0px, white 30px, transparent 30px, transparent 60px);
+        transform: translateY(-50%);
+        animation: wave 1s linear infinite;
+    }
+
+    body.dark-mode .road-line {
+        background: repeating-linear-gradient(90deg, #6b7280 0px, #6b7280 30px, transparent 30px, transparent 60px);
+    }
+
+    .delivery-vehicle {
+        position: absolute;
+        bottom: 28px;
+        font-size: 3rem;
+        animation: vehicle-move 4s ease-in-out infinite;
+    }
+
+    @keyframes vehicle-move {
+        0%, 100% { left: 5%; }
+        50% { left: 80%; }
+    }
+
+    .location-pin {
+        position: absolute;
+        bottom: 28px;
+        font-size: 2rem;
+        animation: pin-pulse 1.5s ease-in-out infinite;
+    }
+
+    .location-pin.start { left: 5%; }
+    .location-pin.end { right: 5%; }
+
+    @keyframes pin-pulse {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    /* Order Items Enhanced */
+    .order-item-card {
+        background: white;
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 12px;
+        transition: all 0.3s var(--transition-smooth);
+        border: 2px solid transparent;
+    }
+
+    body.dark-mode .order-item-card {
+        background: #292524;
+    }
+
+    .order-item-card:hover {
+        border-color: rgba(245, 158, 11, 0.3);
+        transform: translateX(5px);
+    }
+
+    /* Confetti */
+    .confetti {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1000;
+    }
+
+    .confetti-piece {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        animation: confetti-fall 3s ease-out forwards;
+    }
+
+    /* Status Message Box */
+    .status-message {
+        background: linear-gradient(135deg, #fef3e2 0%, #fde8d0 100%);
+        border-left: 4px solid #f59e0b;
+        border-radius: 12px;
+        padding: 20px;
+        animation: slideInUp 0.5s var(--transition-smooth);
+    }
+
+    body.dark-mode .status-message {
+        background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
+        border-left-color: #f59e0b;
+    }
+
+    .status-icon-large {
+        font-size: 4rem;
+        animation: float 2s ease-in-out infinite;
+    }
+
+    /* Quick Actions */
+    .quick-action-btn {
+        transition: all 0.3s var(--transition-smooth);
+    }
+
+    .quick-action-btn:hover {
+        transform: translateY(-3px) scale(1.02);
+    }
+
+    /* Price Animation */
+    .price-tag {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 900;
+    }
+
+    body.dark-mode .price-tag {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* Ripple Effect */
+    .ripple {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(245, 158, 11, 0.4);
+        animation: ripple 1s linear;
+        pointer-events: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .progress-ring-container {
+            width: 150px;
+            height: 150px;
+        }
+        
+        .eta-number {
+            font-size: 2rem;
+        }
+        
+        .enhanced-step-icon {
+            width: 45px;
+            height: 45px;
+            font-size: 1.2rem;
+        }
+        
+        .enhanced-step-label {
+            font-size: 0.65rem;
+        }
+    }
+
+    /* Dark mode text adjustments */
+    body.dark-mode .text-gray-800,
+    body.dark-mode .text-gray-700 {
+        color: #fef3c7 !important;
+    }
+
+    body.dark-mode .text-gray-600 {
+        color: #d6d3d1 !important;
+    }
+
+    body.dark-mode .text-gray-500 {
+        color: #a8a29e !important;
+    }
+</style>
+
+<!-- Floating Particles Background -->
+<div class="particles-container">
+    <span class="food-particle" style="left: 5%; animation-delay: 0s;">🍕</span>
+    <span class="food-particle" style="left: 15%; animation-delay: 2s;">🍔</span>
+    <span class="food-particle" style="left: 25%; animation-delay: 4s;">🍟</span>
+    <span class="food-particle" style="left: 35%; animation-delay: 6s;">🌮</span>
+    <span class="food-particle" style="left: 45%; animation-delay: 8s;">🍣</span>
+    <span class="food-particle" style="left: 55%; animation-delay: 10s;">🍜</span>
+    <span class="food-particle" style="left: 65%; animation-delay: 12s;">🍩</span>
+    <span class="food-particle" style="left: 75%; animation-delay: 14s;">🍪</span>
+    <span class="food-particle" style="left: 85%; animation-delay: 16s;">🥗</span>
+    <span class="food-particle" style="left: 95%; animation-delay: 18s;">🍷</span>
+</div>
+
+<!-- Confetti Container (for delivered state) -->
+<div id="confettiContainer" class="confetti hidden"></div>
+
+<!-- Hero Header -->
+<div class="hero-header py-16 relative overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 relative z-10">
+        <div class="text-center">
+            <!-- Animated Status Icon -->
+            <div class="inline-block mb-6">
+                <div class="relative">
+                    <span class="text-7xl animate-float" id="heroIcon">
+                        {% if order.status == 'pending' %}📝
+                        {% elif order.status == 'confirmed' %}✅
+                        {% elif order.status == 'preparing' %}👨‍🍳
+                        {% elif order.status == 'ready' %}🔔
+                        {% elif order.status == 'delivered' %}🎉
+                        {% elif order.status == 'cancelled' %}❌
+                        {% else %}🚗{% endif %}
+                    </span>
+                    <!-- Glow effect for active states -->
+                    {% if order.status != 'delivered' and order.status != 'cancelled' %}
+                    <div class="absolute inset-0 rounded-full animate-ping" style="background: rgba(245, 158, 11, 0.3);"></div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-3">
+                {% if order.status == 'pending' %}Order Placed
+                {% elif order.status == 'confirmed' %}Order Confirmed
+                {% elif order.status == 'preparing' %}Preparing Your Food
+                {% elif order.status == 'ready' %}Ready for Delivery
+                {% elif order.status == 'delivered' %}Order Delivered!
+                {% elif order.status == 'cancelled' %}Order Cancelled
+                {% else %}On the Way{% endif %}
+            </h1>
+            
+            <p class="text-white/80 text-lg">Order #{{ order.id }} • {{ order.created_at|date:"F d, Y • h:i A" }}</p>
+            
+            <!-- ETA Badge -->
+            {% if order.status != 'delivered' and order.status != 'cancelled' %}
+            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-6 py-3 rounded-full mt-4">
+                <svg class="w-5 h-5 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-white font-semibold">Estimated: <span id="etaCountdown">35</span> minutes</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Wave Divider -->
+    <div class="absolute bottom-0 left-0 right-0">
+        <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 120L60 110C120 100 240 80 360 70C480 60 600 60 720 65C840 70 960 80 1080 85C1200 90 1320 90 1380 90L1440 90V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" fill="white" class="dark:fill-gray-800"/>
+        </svg>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="max-w-6xl mx-auto px-4 pb-16 -mt-4 relative z-10 tracking-page">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left Column: Progress & Timeline -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Enhanced Progress Steps -->
+            <div class="glass-card rounded-3xl p-6">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-6 flex items-center gap-2">
+                    <span>📍</span> Order Progress
+                </h2>
+                
+                <div class="enhanced-steps mb-6">
+                    <!-- Step 1: Ordered -->
+                    <div class="enhanced-step {% if order.status != 'pending' and order.status != 'cancelled' %}completed{% elif order.status == 'pending' %}active{% endif %}">
+                        <div class="enhanced-step-icon">
+                            {% if order.status != 'pending' and order.status != 'cancelled' %}✓{% else %}📝{% endif %}
+                        </div>
+                        <span class="enhanced-step-label">Ordered</span>
+                    </div>
+                    
+                    <!-- Step 2: Confirmed -->
+                    <div class="enhanced-step {% if order.status == 'confirmed' or order.status == 'preparing' or order.status == 'ready' or order.status == 'delivered' %}completed{% elif order.status == 'confirmed' %}active{% endif %}">
+                        <div class="enhanced-step-icon">
+                            {% if order.status == 'confirmed' or order.status == 'preparing' or order.status == 'ready' or order.status == 'delivered' %}✓{% else %}✅{% endif %}
+                        </div>
+                        <span class="enhanced-step-label">Confirmed</span>
+                    </div>
+                    
+                    <!-- Step 3: Preparing -->
+                    <div class="enhanced-step {% if order.status == 'preparing' or order.status == 'ready' or order.status == 'delivered' %}completed{% elif order.status == 'preparing' %}active{% endif %}">
+                        <div class="enhanced-step-icon">
+                            {% if order.status == 'preparing' or order.status == 'ready' or order.status == 'delivered' %}✓{% else %}👨‍🍳{% endif %}
+                        </div>
+                        <span class="enhanced-step-label">Preparing</span>
+                    </div>
+                    
+                    <!-- Step 4: Ready -->
+                    <div class="enhanced-step {% if order.status == 'ready' or order.status == 'delivered' %}completed{% elif order.status == 'ready' %}active{% endif %}">
+                        <div class="enhanced-step-icon">
+                            {% if order.status == 'ready' or order.status == 'delivered' %}✓{% else %}🔔{% endif %}
+                        </div>
+                        <span class="enhanced-step-label">Ready</span>
+                    </div>
+                    
+                    <!-- Step 5: Delivered -->
+                    <div class="enhanced-step {% if order.status == 'delivered' %}completed active{% endif %}">
+                        <div class="enhanced-step-icon">
+                            {% if order.status == 'delivered' %}🏠{% else %}🚗{% endif %}
+                        </div>
+                        <span class="enhanced-step-label">Delivered</span>
+                    </div>
+                </div>
+                
+                <!-- Progress Ring (for active states) -->
+                {% if order.status != 'delivered' and order.status != 'cancelled' %}
+                <div class="flex justify-center">
+                    <div class="progress-ring-container">
+                        <svg class="progress-ring" width="200" height="200">
+                            <circle class="progress-ring-bg" stroke="#e5e7eb" stroke-width="12" fill="transparent" r="85" cx="100" cy="100"/>
+                            <circle class="progress-ring-circle" stroke="url(#progressGradient)" stroke-width="12" fill="transparent" r="85" cx="100" cy="100" 
+                                stroke-dasharray="534" 
+                                stroke-dashoffset="{% if order.status == 'pending' %}480{% elif order.status == 'confirmed' %}400{% elif order.status == 'preparing' %}267{% elif order.status == 'ready' %}133{% else %}534{% endif %}"
+                                id="progressCircle"/>
+                            <defs>
+                                <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#f59e0b"/>
+                                    <stop offset="100%" stop-color="#d97706"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="progress-ring-center">
+                            <div class="eta-number" id="etaMinutes">35</div>
+                            <div class="text-sm text-gray-500 dark:text-gray-400 font-medium">mins</div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Status Message Box -->
+            <div class="status-message">
+                <div class="flex items-start gap-4">
+                    <span class="status-icon-large">
+                        {% if order.status == 'pending' %}⏳
+                        {% elif order.status == 'confirmed' %}✅
+                        {% elif order.status == 'preparing' %}👨‍🍳
+                        {% elif order.status == 'ready' }🚀
+                        {% elif order.status == 'delivered' %}🥳
+                        {% elif order.status == 'cancelled' %}😔
+                        {% endif %}
+                    </span>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">
+                            {% if order.status == 'pending' %}Waiting for Confirmation
+                            {% elif order.status == 'confirmed' %}Great News!
+                            {% elif order.status == 'preparing' %}Chef is Cooking!
+                            {% elif order.status == 'ready' %}Almost There!
+                            {% elif order.status == 'delivered' %}Enjoy Your Meal!
+                            {% elif order.status == 'cancelled' %}Order Cancelled
+                            {% endif %}
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-300">
+                            {% if order.status == 'pending' %}Your order has been received and is waiting for restaurant confirmation.
+                            {% elif order.status == 'confirmed' %}The restaurant has confirmed your order and will start preparing it soon.
+                            {% elif order.status == 'preparing' %}Our chefs are preparing your delicious meal with care and love.
+                            {% elif order.status == 'ready' %}Your food is ready and will be picked up by our delivery partner soon!
+                            {% elif order.status == 'delivered' %}Your order has been delivered! Enjoy your meal. Thank you for ordering with us! 🎉
+                            {% elif order.status == 'cancelled' %}This order has been cancelled. If you have any questions, please contact support.
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Timeline -->
+            <div class="glass-card rounded-3xl p-6">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-6 flex items-center gap-2">
+                    <span>📋</span> Order Timeline
+                </h2>
+                
+                <div class="status-timeline">
+                    <!-- Timeline Item: Order Placed -->
+                    <div class="timeline-item completed">
+                        <div class="timeline-dot">✓</div>
+                        <div class="timeline-content">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-bold text-gray-800 dark:text-white">Order Placed</h4>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Your order was successfully placed</p>
+                                </div>
+                                <span class="text-sm text-gray-500 dark:text-gray-400">{{ order.created_at|date:"h:i A" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item: Confirmed -->
+                    <div class="timeline-item {% if order.status != 'pending' and order.status != 'cancelled' %}completed{% elif order.status == 'confirmed' %}active{% endif %}">
+                        <div class="timeline-dot">
+                            {% if order.status != 'pending' and order.status != 'cancelled' %}✓{% endif %}
+                        </div>
+                        <div class="timeline-content">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-bold text-gray-800 dark:text-white">Order Confirmed</h4>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Restaurant confirmed your order</p>
+                                </div>
+                                {% if order.status != 'pending' %}
+                                <span class="text-sm text-gray-500 dark:text-gray-400">{{ order.created_at|date:"h:i A" }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item: Preparing -->
+                    <div class="timeline-item {% if order.status == 'preparing' or order.status == 'ready' or order.status == 'delivered' %}completed{% elif order.status == 'preparing' %}active{% endif %}">
+                        <div class="timeline-dot">
+                            {% if order.status == 'preparing' or order.status == 'ready' or order.status == 'delivered' %}✓{% endif %}
+                        </div>
+                        <div class="timeline-content">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-bold text-gray-800 dark:text-white">Preparing</h4>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Chef is cooking your food</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item: Ready -->
+                    <div class="timeline-item {% if order.status == 'ready' or order.status == 'delivered' %}completed{% elif order.status == 'ready' %}active{% endif %}">
+                        <div class="timeline-dot">
+                            {% if order.status == 'ready' or order.status == 'delivered' %}✓{% endif %}
+                        </div>
+                        <div class="timeline-content">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-bold text-gray-800 dark:text-white">Ready for Pickup</h4>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Food is ready, waiting for delivery partner</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item: Delivered -->
+                    <div class="timeline-item {% if order.status == 'delivered' %}completed active{% endif %}">
+                        <div class="timeline-dot">
+                            {% if order.status == 'delivered' %}🏠{% endif %}
+                        </div>
+                        <div class="timeline-content">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-bold text-gray-800 dark:text-white">Delivered</h4>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Order delivered to your address</p>
+                                </div>
+                                {% if order.status == 'delivered' %}
+                                <span class="text-sm text-gray-500 dark:text-gray-400">{{ order.updated_at|date:"h:i A" }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery Scene (when in delivery states) -->
+            {% if order.status == 'ready' or order.status == 'delivered' %}
+            <div class="glass-card rounded-3xl p-6">
+                <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
+                    <span>🚴</span> Live Delivery Tracking
+                </h2>
+                
+                <div class="delivery-scene">
+                    <div class="location-pin start">🏪</div>
+                    <div class="road">
+                        <div class="road-line"></div>
+                    </div>
+                    <div class="delivery-vehicle">🏍️</div>
+                    <div class="location-pin end">🏠</div>
+                </div>
+                
+                <div class="flex justify-between mt-4 text-sm">
+                    <div class="text-center">
+                        <span class="text-2xl">🏪</span>
+                        <p class="text-gray-500 dark:text-gray-400">Restaurant</p>
+                    </div>
+                    <div class="text-center flex-1 pt-6">
+                        <div class="h-1 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full" style="width: {% if order.status == 'delivered' %}100%{% else %}50%{% endif %}"></div>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-2xl">🏠</span>
+                        <p class="text-gray-500 dark:text-gray-400">Your Location</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column: Order Summary & Partner -->
+        <div class="space-y-6">
+            
+            <!-- Delivery Partner Card (when in delivery) -->
+            {% if order.status == 'ready' or order.status == 'delivered' %}
+            <div class="partner-card rounded-3xl p-6">
+                <h3 class="font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
+                    <span>🚴</span> Delivery Partner
+                </h3>
+                
+                <div class="flex items-center gap-4">
+                    <div class="partner-avatar">🏃</div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-gray-800 dark:text-white">Alex Delivery</h4>
+                        <div class="flex items-center gap-1">
+                            <span class="text-yellow-500">⭐</span>
+                            <span class="text-sm text-gray-600 dark:text-gray-300">4.9 • 500+ deliveries</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex gap-3 mt-4">
+                    <button class="contact-btn flex-1 bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-xl flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                        </svg>
+                        Call
+                    </button>
+                    <button class="contact-btn flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-xl flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        Chat
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Order Summary Card -->
+            <div class="glass-card rounded-3xl p-6">
+                <h3 class="font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
+                    <span>📦</span> Order Details
+                </h3>
+                
+                <!-- Order Items -->
+                <div class="space-y-3 mb-4">
+                    {% for item in order.order_items.all %}
+                    <div class="order-item-card">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center text-orange-600 dark:text-orange-400 font-bold">
+                                {{ item.quantity }}
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-800 dark:text-white text-sm">{{ item.item.item_name }}</h4>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">₹{{ item.price_at_order }} each</p>
+                            </div>
+                            <span class="font-bold text-gray-800 dark:text-white">₹{{ item.subtotal }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Price Breakdown -->
+                <div class="border-t border-gray-200 dark:border-gray-700 pt-4 space-y-2">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-600 dark:text-gray-300">Subtotal</span>
+                        <span class="text-gray-800 dark:text-white">₹{{ order.total_price|add:"-40" }}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-600 dark:text-gray-300">Delivery Fee</span>
+                        <span class="text-green-600">FREE</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-600 dark:text-gray-300">Taxes</span>
+                        <span class="text-gray-800 dark:text-white">₹40</span>
+                    </div>
+                    <div class="flex justify-between pt-2 border-t border-gray-200 dark:border-gray-700">
+                        <span class="font-bold text-gray-800 dark:text-white">Total</span>
+                        <span class="price-tag text-2xl">₹{{ order.total_price }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="glass-card rounded-3xl p-6">
+                <h3 class="font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
+                    <span>⚡</span> Quick Actions
+                </h3>
+                
+                <div class="space-y-3">
+                    <a href="{% url 'myapp:my_orders' %}" class="quick-action-btn flex items-center gap-3 p-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-xl">
+                        <span class="text-xl">📋</span>
+                        <span class="font-semibold">View All Orders</span>
+                    </a>
+                    
+                    <button onclick="shareOrder()" class="quick-action-btn w-full flex items-center gap-3 p-3 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white rounded-xl">
+                        <span class="text-xl">📤</span>
+                        <span class="font-semibold">Share Order</span>
+                    </button>
+                    
+                    <a href="{% url 'myapp:index' %}" class="quick-action-btn flex items-center gap-3 p-3 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-white rounded-xl">
+                        <span class="text-xl">🏠</span>
+                        <span class="font-semibold">Back to Home</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-3xl p-6">
+                <h3 class="font-bold text-gray-800 dark:text-white mb-2 flex items-center gap-2">
+                    <span>❓</span> Need Help?
+                </h3>
+                <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Having issues with your order? We're here to help!</p>
+                <a href="{% url 'myapp:contact' %}" class="inline-block w-full text-center py-2 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-xl transition-colors">
+                    Contact Support
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ETA Countdown
+    function startETACountdown() {
+        let minutes = 35;
+        const etaElement = document.getElementById('etaCountdown');
+        const etaMinutes = document.getElementById('etaMinutes');
+        
+        if (etaElement && etaMinutes) {
+            const interval = setInterval(() => {
+                minutes--;
+                if (minutes <= 0) {
+                    minutes = 0;
+                    clearInterval(interval);
+                }
+                etaElement.textContent = minutes;
+                etaMinutes.textContent = minutes;
+                
+                // Change color based on time remaining
+                if (minutes <= 10) {
+                    etaElement.style.color = '#ef4444';
+                    etaMinutes.style.color = '#ef4444';
+                } else if (minutes <= 20) {
+                    etaElement.style.color = '#eab308';
+                    etaMinutes.style.color = '#eab308';
+                }
+            }, 60000); // Update every minute
+            
+            // Initial color
+            if (minutes <= 10) {
+                etaElement.style.color = '#ef4444';
+                etaMinutes.style.color = '#ef4444';
+            }
+        }
+    }
+
+    // Progress Ring Animation
+    function animateProgressRing() {
+        const circle = document.getElementById('progressCircle');
+        if (circle) {
+            const radius = circle.r.baseVal.value;
+            const circumference = radius * 2 * Math.PI;
+            
+            // Set initial offset
+            circle.style.strokeDasharray = `${circumference} ${circumference}`;
+            circle.style.strokeDashoffset = circumference;
+            
+            // Animate to target
+            setTimeout(() => {
+                const statusOffsets = {
+                    'pending': 0.9,
+                    'confirmed': 0.75,
+                    'preparing': 0.5,
+                    'ready': 0.25
+                };
+                
+                const offset = statusOffsets['{{ order.status }}'] || 0.9;
+                circle.style.strokeDashoffset = circumference * offset;
+            }, 500);
+        }
+    }
+
+    // Share Order Function
+    function shareOrder() {
+        const orderId = '{{ order.id }}';
+        const total = '{{ order.total_price }}';
+        const status = '{{ order.status }}';
+        
+        const shareText = `🍽️ Check out my FlavorVault order #${orderId}!\n💰 Total: ₹${total}\n📦 Status: ${status}\n\nOrder now at FlavorVault!`;
+        
+        if (navigator.share) {
+            navigator.share({
+                title: `Order #${orderId}`,
+                text: shareText
+            });
+        } else {
+            // Fallback: copy to clipboard
+            navigator.clipboard.writeText(shareText).then(() => {
+                alert('Order details copied to clipboard!');
+            });
+        }
+    }
+
+    // Create Confetti (for delivered state)
+    function createConfetti() {
+        const container = document.getElementById('confettiContainer');
+        if (!container) return;
+        
+        const colors = ['#f59e0b', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#ef4444'];
+        const emojis = ['🎉', '🎊', '🥳', '✨', '🌟', '💫'];
+        
+        for (let i = 0; i < 50; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti-piece';
+            confetti.style.left = Math.random() * 100 + '%';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDelay = Math.random() * 2 + 's';
+            confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            
+            // Add emoji instead of colored square
+            confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            confetti.style.width = '20px';
+            confetti.style.height = '20px';
+            confetti.style.background = 'transparent';
+            
+            container.appendChild(confetti);
+        }
+        
+        container.classList.remove('hidden');
+        
+        // Remove after animation
+        setTimeout(() => {
+            container.innerHTML = '';
+            container.classList.add('hidden');
+        }, 5000);
+    }
+
+    // Ripple Effect
+    function createRipple(event) {
+        const button = event.currentTarget;
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        
+        const rect = button.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = event.clientX - rect.left - size / 2 + 'px';
+        ripple.style.top = event.clientY - rect.top - size / 2 + 'px';
+        
+        button.appendChild(ripple);
+        
+        setTimeout(() => {
+            ripple.remove();
+        }, 1000);
+    }
+
+    // Add ripple to buttons
+    document.querySelectorAll('.quick-action-btn').forEach(btn => {
+        btn.addEventListener('click', createRipple);
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        startETACountdown();
+        animateProgressRing();
+        
+        // Show confetti if delivered
+        if ('{{ order.status }}' === 'delivered') {
+            createConfetti();
+        }
+    });
+
+    // Respect reduced motion
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('*').forEach(el => {
+            el.style.animation = 'none';
+            el.style.transition = 'none';
+        });
+    }
+</script>
+
+{% endblock %}
+

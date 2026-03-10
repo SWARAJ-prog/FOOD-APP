@@ -19,12 +19,19 @@ from django.urls import path , include
 from django.conf import settings
 from django.conf.urls.static import static
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
+from django.contrib.auth import views as auth_views
+from users.views import logout_view as logout
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('myapp/', include('myapp.urls')),
+    path('', include('myapp.urls')),
     path('users/', include('users.urls')),
     path('accounts/', include('allauth.urls')),
+    
+    # Add login/logout URLs at root level for convenience
+    path('login/', auth_views.LoginView.as_view(template_name='users/login.html'), name='login'),
+    path('logout/', logout, name='logout'),
+    
 ]  + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 urlpatterns+= [

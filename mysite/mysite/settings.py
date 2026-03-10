@@ -157,6 +157,9 @@ AUTHENTICATION_BACKENDS = [
 
 SITE_ID = 1
 
+# Custom Social Account Adapter to handle missing SocialApp gracefully
+SOCIALACCOUNT_ADAPTER = 'users.adapter.CustomSocialAccountAdapter'
+
 # # Social Account Providers
 # SOCIALACCOUNT_PROVIDERS = {
 #     'google': {

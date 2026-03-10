@@ -1,0 +1,768 @@
+{% extends 'myapp/base.html' %}
+{% load custom_filters %}
+{% block body %}
+
+<style>
+    :root {
+        --transition-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        --transition-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes step-glow {
+        0%, 100% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.4); }
+        50% { box-shadow: 0 0 40px rgba(245, 158, 11, 0.8); }
+    }
+
+    @keyframes step-pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    @keyframes line-fill {
+        from { width: 0; }
+        to { width: 100%; }
+    }
+
+    @keyframes bounce-in {
+        0% { transform: scale(0); opacity: 0; }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes confetti-burst {
+        0% { transform: scale(0) rotate(0deg); opacity: 1; }
+        100% { transform: scale(1) rotate(720deg); opacity: 0; }
+    }
+
+    @keyframes float-up {
+        0% { transform: translateY(20px); opacity: 0; }
+        100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .checkout-step {
+        transition: all 0.4s var(--transition-smooth);
+        position: relative;
+    }
+
+    .checkout-step.active {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        animation: step-glow 2s ease-in-out infinite, step-pulse 2s ease-in-out infinite;
+    }
+
+    .checkout-step.active .step-number {
+        animation: bounce-in 0.5s var(--transition-spring);
+    }
+
+    .checkout-step.completed {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: white;
+    }
+
+    .checkout-step.completed::after {
+        content: '✓';
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        width: 20px;
+        height: 20px;
+        background: #22c55e;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: white;
+        animation: bounce-in 0.3s var(--transition-spring);
+    }
+
+    /* Animated progress line */
+    .progress-line {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .progress-line::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, #22c55e, #16a34a);
+        border-radius: 2px;
+        transition: width 0.6s var(--transition-smooth);
+    }
+
+    .progress-line.filled::after {
+        width: 100%;
+    }
+
+    /* Dark mode support for checkout steps */
+    body.dark-mode .checkout-step.active {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+    
+    body.dark-mode .checkout-step {
+        background: #374151;
+        color: #d1d5db;
+    }
+    
+    body.dark-mode .w-8.h-1.bg-gray-300 {
+        background: #4b5563;
+    }
+
+    /* Enhanced step icons */
+    .step-icon {
+        transition: all 0.4s var(--transition-smooth);
+    }
+
+    .checkout-step:hover .step-icon {
+        transform: scale(1.2) rotate(10deg);
+    }
+
+    /* Completion celebration */
+    .celebration-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1000;
+        overflow: hidden;
+    }
+
+    .confetti-piece {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        top: -20px;
+        animation: confetti-burst 3s ease-out forwards;
+    }
+    
+    .address-card {
+        transition: all 0.3s ease;
+    }
+    
+    .address-card:hover {
+        border-color: #f59e0b;
+        box-shadow: 0 10px 30px rgba(245, 158, 11, 0.2);
+    }
+    
+    .address-card.selected {
+        border-color: #f59e0b;
+        background: linear-gradient(135deg, #fef3e2 0%, #fde8d0 100%);
+    }
+    
+    /* Dark mode address card */
+    body.dark-mode .address-card {
+        background: #1f2937;
+        border-color: #374151;
+    }
+    
+    body.dark-mode .address-card:hover {
+        border-color: #f59e0b;
+        box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+    }
+    
+    body.dark-mode .address-card.selected {
+        border-color: #f59e0b;
+        background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
+    }
+    
+    body.dark-mode .address-card h3,
+    body.dark-mode .address-card p {
+        color: #e5e7eb !important;
+    }
+    
+    body.dark-mode .address-card .text-gray-600,
+    body.dark-mode .address-card .text-gray-500 {
+        color: #9ca3af !important;
+    }
+    
+    .payment-option {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .payment-option:hover {
+        border-color: #f59e0b;
+        transform: translateY(-2px);
+    }
+    
+    .payment-option.selected {
+        border-color: #f59e0b;
+        background: linear-gradient(135deg, #fef3e2 0%, #fde8d0 100%);
+    }
+    
+    .payment-option.selected .check-icon {
+        display: block;
+    }
+    
+    /* Dark mode payment options */
+    body.dark-mode .payment-option {
+        background: #1f2937;
+        border-color: #374151;
+    }
+    
+    body.dark-mode .payment-option:hover {
+        border-color: #f59e0b;
+    }
+    
+    body.dark-mode .payment-option.selected {
+        border-color: #f59e0b;
+        background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
+    }
+    
+    body.dark-mode .payment-option .font-semibold {
+        color: #e5e7eb !important;
+    }
+    
+    body.dark-mode .payment-option .text-xs {
+        color: #9ca3af !important;
+    }
+    
+    .tip-option {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .tip-option:hover {
+        border-color: #f59e0b;
+    }
+    
+    .tip-option.selected {
+        border-color: #f59e0b;
+        background: linear-gradient(135deg, #fef3e2 0%, #fde8d0 100%);
+    }
+    
+    /* Dark mode tip options */
+    body.dark-mode .tip-option {
+        background: #1f2937;
+        border-color: #374151;
+    }
+    
+    body.dark-mode .tip-option:hover {
+        border-color: #f59e0b;
+    }
+    
+    body.dark-mode .tip-option.selected {
+        border-color: #f59e0b;
+        background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
+    }
+    
+    body.dark-mode .tip-option .font-semibold,
+    body.dark-mode .tip-option .font-bold {
+        color: #e5e7eb !important;
+    }
+    
+    .restaurant-card {
+        transition: all 0.3s ease;
+    }
+    
+    .restaurant-card:hover {
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Dark mode restaurant card */
+    body.dark-mode .restaurant-card {
+        background: #1f2937;
+        border-color: #374151;
+    }
+    
+    body.dark-mode .restaurant-card h3 {
+        color: #e5e7eb !important;
+    }
+    
+    body.dark-mode .restaurant-card .text-gray-500,
+    body.dark-mode .restaurant-card .text-gray-600 {
+        color: #9ca3af !important;
+    }
+    
+    body.dark-mode .restaurant-card .border-t {
+        border-color: #374151 !important;
+    }
+    
+    /* Dark mode textarea */
+    body.dark-mode textarea {
+        background: #1f2937;
+        color: #e5e7eb;
+        border-color: #374151;
+    }
+    
+    body.dark-mode textarea::placeholder {
+        color: #6b7280;
+    }
+    
+    /* Dark mode input */
+    body.dark-mode input[type="number"] {
+        background: #1f2937;
+        color: #e5e7eb;
+        border-color: #374151;
+    }
+    
+    body.dark-mode input[type="number"]::placeholder {
+        color: #6b7280;
+    }
+    
+    /* Dark mode order summary */
+    body.dark-mode .bg-gray-50 {
+        background: #1f2937 !important;
+    }
+    
+    body.dark-mode .border-t {
+        border-color: #374151 !important;
+    }
+</style>
+
+<!-- Header -->
+<div class="py-8 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 dark:from-orange-600 dark:via-amber-600 dark:to-yellow-600">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">🛒 Checkout</h1>
+                <p class="text-white/80">Complete your order in just a few steps</p>
+            </div>
+            <a href="{% url 'myapp:restaurants' %}" 
+                class="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 text-white font-bold py-2 px-4 rounded-xl transition-all duration-300 backdrop-blur-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                Add More Items
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Steps -->
+<div class="max-w-7xl mx-auto px-4 py-6">
+    <div class="flex items-center justify-center gap-4 flex-wrap">
+        <div class="checkout-step active px-4 py-2 rounded-full bg-gray-200 dark:bg-gray-700">
+            <span class="font-bold">1</span> Address
+        </div>
+        <div class="w-8 h-1 bg-gray-300 dark:bg-gray-600 rounded"></div>
+        <div class="checkout-step active px-4 py-2 rounded-full bg-gray-200 dark:bg-gray-700">
+            <span class="font-bold">2</span> Review
+        </div>
+        <div class="w-8 h-1 bg-gray-300 dark:bg-gray-600 rounded"></div>
+        <div class="checkout-step active px-4 py-2 rounded-full bg-gray-200 dark:bg-gray-700">
+            <span class="font-bold">3</span> Payment
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="max-w-7xl mx-auto px-4 pb-16">
+    <form method="POST" action="{% url 'myapp:place_order' %}" id="checkout-form">
+        {% csrf_token %}
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column -->
+            <div class="lg:col-span-2 space-y-6">
+                
+                <!-- Select Address -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
+                        <span>📍</span> Delivery Address
+                    </h2>
+                    
+                    {% if addresses %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {% for address in addresses %}
+                        <label class="address-card cursor-pointer border-2 border-gray-200 dark:border-gray-700 rounded-xl p-4 {% if address.is_default %}selected{% endif %}">
+                            <input type="radio" name="address" value="{{ address.id }}" 
+                                class="hidden" {% if address.is_default %}checked{% endif %}>
+                            <div class="flex items-start gap-3">
+                                <div class="text-2xl">
+                                    {% if address.address_type == 'home' %}🏠{% elif address.address_type == 'work' %}🏢{% else %}📍{% endif %}
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-bold text-gray-800 dark:text-white">{{ address.full_name }}</h3>
+                                    <p class="text-gray-600 dark:text-gray-300 text-sm mt-1">
+                                        {{ address.address_line1 }}{% if address.address_line2 %}, {{ address.address_line2 }}{% endif %}
+                                    </p>
+                                    <p class="text-gray-600 dark:text-gray-300 text-sm">
+                                        {{ address.city }}, {{ address.state }} - {{ address.postal_code }}
+                                    </p>
+                                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">📱 {{ address.phone_number }}</p>
+                                    {% if address.is_default %}
+                                    <span class="inline-block mt-2 text-xs bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 px-2 py-1 rounded-full">Default</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    
+                    <a href="{% url 'myapp:add_address' %}" class="inline-flex items-center gap-2 mt-4 text-orange-600 font-semibold hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Add New Address
+                    </a>
+                    {% else %}
+                    <div class="text-center py-8">
+                        <div class="text-5xl mb-4">📍</div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">No addresses saved yet</p>
+                        <a href="{% url 'myapp:add_address' %}" class="inline-block px-6 py-3 bg-orange-500 text-white rounded-full font-bold hover:bg-orange-600">
+                            Add Address
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Delivery Instructions -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
+                        <span>📝</span> Delivery Instructions
+                    </h2>
+                    <textarea name="delivery_instructions" rows="3" 
+                        class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-gray-700 text-gray-800 dark:text-white"
+                        placeholder="Any special instructions for delivery? (Optional)"></textarea>
+                </div>
+
+                <!-- Payment Options -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
+                        <span>💳</span> Payment Method
+                    </h2>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <!-- Cash on Delivery -->
+                        <label class="payment-option selected border-2 border-gray-200 dark:border-gray-700 rounded-xl p-4 text-center relative" data-value="cod">
+                            <input type="radio" name="payment_method" value="cod" class="hidden" checked>
+                            <div class="text-3xl mb-2">💵</div>
+                            <div class="font-semibold text-gray-800 dark:text-white">Cash on Delivery</div>
+                            <div class="check-icon hidden absolute top-2 right-2 text-green-500">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </label>
+                        
+                        <!-- UPI -->
+                        <label class="payment-option border-2 border-gray-200 dark:border-gray-700 rounded-xl p-4 text-center relative" data-value="upi">
+                            <input type="radio" name="payment_method" value="upi" class="hidden">
+                            <div class="text-3xl mb-2">📱</div>
+                            <div class="font-semibold text-gray-800 dark:text-white">UPI</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">Google Pay, PhonePe, Paytm</div>
+                            <div class="check-icon hidden absolute top-2 right-2 text-green-500">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </label>
+                        
+                        <!-- Card -->
+                        <label class="payment-option border-2 border-gray-200 dark:border-gray-700 rounded-xl p-4 text-center relative" data-value="card">
+                            <input type="radio" name="payment_method" value="card" class="hidden">
+                            <div class="text-3xl mb-2">💳</div>
+                            <div class="font-semibold text-gray-800 dark:text-white">Card</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">Credit & Debit Cards</div>
+                            <div class="check-icon hidden absolute top-2 right-2 text-green-500">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </label>
+                        
+                        <!-- Wallet -->
+                        <label class="payment-option border-2 border-gray-200 dark:border-gray-700 rounded-xl p-4 text-center relative" data-value="wallet">
+                            <input type="radio" name="payment_method" value="wallet" class="hidden">
+                            <div class="text-3xl mb-2">👛</div>
+                            <div class="font-semibold text-gray-800 dark:text-white">Wallet</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">Paytm, Amazon Pay</div>
+                            <div class="check-icon hidden absolute top-2 right-2 text-green-500">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Order Tips -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
+                        <span>☕</span> Add a Tip
+                    </h2>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">Support your delivery partner with a tip</p>
+                    
+                    <div class="flex gap-3 flex-wrap">
+                        <label class="tip-option border-2 border-gray-200 dark:border-gray-700 rounded-xl p-3 text-center flex-1 min-w-[80px]" data-value="0">
+                            <input type="radio" name="tip_amount" value="0" class="hidden" checked>
+                            <div class="font-semibold text-gray-800 dark:text-white">No Tip</div>
+                        </label>
+                        
+                        <label class="tip-option border-2 border-gray-200 dark:border-gray-700 rounded-xl p-3 text-center flex-1 min-w-[80px]" data-value="20">
+                            <input type="radio" name="tip_amount" value="20" class="hidden">
+                            <div class="font-bold text-lg text-gray-800 dark:text-white">₹20</div>
+                        </label>
+                        
+                        <label class="tip-option border-2 border-gray-200 dark:border-gray-700 rounded-xl p-3 text-center flex-1 min-w-[80px]" data-value="50">
+                            <input type="radio" name="tip_amount" value="50" class="hidden">
+                            <div class="font-bold text-lg text-gray-800 dark:text-white">₹50</div>
+                        </label>
+                        
+                        <label class="tip-option border-2 border-gray-200 dark:border-gray-700 rounded-xl p-3 text-center flex-1 min-w-[80px]" data-value="100">
+                            <input type="radio" name="tip_amount" value="100" class="hidden">
+                            <div class="font-bold text-lg text-gray-800 dark:text-white">₹100</div>
+                        </label>
+                        
+                        <div class="flex-1 min-w-[100px]">
+                            <input type="number" name="custom_tip" id="custom-tip" 
+                                class="w-full px-3 py-2 rounded-xl border-2 border-gray-200 dark:border-gray-700 focus:border-orange-500 focus:outline-none text-center bg-white dark:bg-gray-700 text-gray-800 dark:text-white"
+                                placeholder="Custom" min="0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Order Summary -->
+            <div class="lg:col-span-1">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 sticky top-24">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4">Order Summary</h2>
+                    
+                    <!-- Restaurant Breakdown -->
+                    {% if restaurants %}
+                    <div class="space-y-4 mb-4">
+                        {% for restaurant_id, data in restaurants.items %}
+                        <div class="restaurant-card bg-gray-50 dark:bg-gray-700 rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-bold text-gray-800 dark:text-white">{{ data.restaurant.restaurant_name }}</h3>
+                                <span class="text-xs bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 px-2 py-1 rounded-full">
+                                    {{ data.restaurant.get_total_delivery_time }} min
+                                </span>
+                            </div>
+                            
+                            <!-- Items from this restaurant -->
+                            <div class="space-y-2">
+                                {% for cart_item in data.items %}
+                                <div class="flex items-center gap-2 text-sm">
+                                    <span class="w-5 h-5 bg-orange-500 text-white rounded-full flex items-center justify-center text-xs">
+                                        {{ cart_item.quantity }}
+                                    </span>
+                                    <span class="flex-1 text-gray-600 dark:text-gray-300 truncate">{{ cart_item.item.item_name }}</span>
+                                    <span class="text-gray-800 dark:text-white font-medium">₹{{ cart_item.get_discounted_subtotal }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="mt-3 pt-2 border-t border-gray-200 dark:border-gray-600 flex justify-between text-sm">
+                                <span class="text-gray-500 dark:text-gray-400">Subtotal</span>
+                                <span class="font-medium dark:text-white">₹{{ data.subtotal }}</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-500 dark:text-gray-400">Delivery Fee</span>
+                                <span class="{% if data.delivery_fee == 0 %}text-green-600{% else %}text-gray-600 dark:text-gray-300{% endif %}">
+                                    {% if data.delivery_fee == 0 %}FREE{% else %}₹{{ data.delivery_fee }}{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <!-- Fallback: Simple cart items display -->
+                    <div class="space-y-3 mb-4 max-h-60 overflow-y-auto">
+                        {% for cart_item in cart_items %}
+                        <div class="flex items-center gap-3 pb-3 border-b border-gray-100 dark:border-gray-700">
+                            <img src="{{ cart_item.item.item_image }}" alt="{{ cart_item.item.item_name }}" 
+                                class="w-12 h-12 rounded-lg object-cover">
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-800 dark:text-white text-sm">{{ cart_item.item.item_name }}</h4>
+                                <p class="text-gray-500 dark:text-gray-400 text-xs">Qty: {{ cart_item.quantity }}</p>
+                            </div>
+                            <span class="font-bold text-orange-600 text-sm">₹{{ cart_item.get_discounted_subtotal }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Price Breakdown -->
+                    <div class="space-y-2 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <div class="flex justify-between text-gray-600 dark:text-gray-300">
+                            <span>Subtotal</span>
+                            <span>₹{{ cart.subtotal }}</span>
+                        </div>
+                        
+                        {% if cart.coupon %}
+                        <div class="flex justify-between text-green-600">
+                            <span>Coupon ({{ cart.coupon.code }})</span>
+                            <span>- ₹{{ cart.discount_amount|floatformat:2 }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="flex justify-between text-gray-600 dark:text-gray-300">
+                            <span>Delivery Fee</span>
+                            <span class="{% if total_delivery_fee > 0 %}text-gray-600 dark:text-gray-300{% else %}text-green-600{% endif %}">
+                                {% if total_delivery_fee > 0 %}₹{{ total_delivery_fee }}{% else %}FREE{% endif %}
+                            </span>
+                        </div>
+                        
+                        <div class="flex justify-between text-gray-600 dark:text-gray-300" id="tip-row" style="display: none;">
+                            <span>Tip</span>
+                            <span id="tip-amount">₹0</span>
+                        </div>
+                        
+                        <div class="flex justify-between text-lg font-bold text-gray-800 dark:text-white pt-2 border-t border-gray-200 dark:border-gray-700">
+                            <span>Total</span>
+                            <span class="text-orange-600" id="order-total">₹{{ cart.total|add:total_delivery_fee }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Estimated Delivery Time -->
+                    <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/30 rounded-xl">
+                        <div class="flex items-center gap-2 text-blue-700 dark:text-blue-300">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="font-semibold">Estimated Delivery:</span>
+                            <span>30-45 minutes</span>
+                        </div>
+                    </div>
+
+                    <!-- Place Order Button -->
+                    {% if addresses %}
+                    <button type="submit" 
+                        class="w-full mt-6 bg-gradient-to-r from-green-500 via-green-600 to-emerald-500 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl hover:shadow-green-500/40 transition-all duration-300 flex items-center justify-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span id="place-order-text">Place Order</span>
+                    </button>
+                    {% else %}
+                    <button type="button" disabled 
+                        class="w-full mt-6 bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-300 font-bold py-4 px-6 rounded-xl cursor-not-allowed">
+                        Add Address to Place Order
+                    </button>
+                    {% endif %}
+                    
+<p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-4">
+                        By placing this order, you agree to our terms and conditions
+                    </p>
+                    
+                    <!-- Add More Items Button -->
+                    <a href="{% url 'myapp:restaurants' %}" 
+                        class="w-full mt-3 bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl hover:shadow-orange-500/40 transition-all duration-300 flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Add More Items
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Payment option selection
+    document.querySelectorAll('.payment-option').forEach(option => {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.payment-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            this.classList.add('selected');
+            this.querySelector('input[type="radio"]').checked = true;
+            
+            // Update total and button text based on payment method
+            updateTotal();
+        });
+    });
+    
+    // Tip option selection
+    document.querySelectorAll('.tip-option').forEach(option => {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.tip-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            this.classList.add('selected');
+            this.querySelector('input[type="radio"]').checked = true;
+            
+            // Update total
+            updateTotal();
+        });
+    });
+    
+    // Custom tip input
+    const customTipInput = document.getElementById('custom-tip');
+    if (customTipInput) {
+        customTipInput.addEventListener('input', function() {
+            // Remove selection from preset tips
+            document.querySelectorAll('.tip-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.querySelector('input[name="tip_amount"][value="0"]').checked = true;
+            
+            // Update total
+            updateTotal();
+        });
+    }
+    
+    // Address selection
+    document.querySelectorAll('.address-card input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            document.querySelectorAll('.address-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            this.closest('.address-card').classList.add('selected');
+        });
+    });
+    
+    // Calculate and update total
+    function updateTotal() {
+        // Get base total from the template
+        let baseTotal = {{ cart.total|add:total_delivery_fee }};
+        
+        // Get tip amount
+        let tipAmount = 0;
+        
+        // Check if custom tip is entered
+        const customTip = parseFloat(document.getElementById('custom-tip').value) || 0;
+        if (customTip > 0) {
+            tipAmount = customTip;
+        } else {
+            // Get selected preset tip
+            const selectedTip = document.querySelector('input[name="tip_amount"]:checked');
+            if (selectedTip) {
+                tipAmount = parseFloat(selectedTip.value) || 0;
+            }
+        }
+        
+        // Update tip display
+        const tipRow = document.getElementById('tip-row');
+        const tipAmountDisplay = document.getElementById('tip-amount');
+        
+        if (tipAmount > 0) {
+            tipRow.style.display = 'flex';
+            tipAmountDisplay.textContent = '₹' + tipAmount;
+        } else {
+            tipRow.style.display = 'none';
+        }
+        
+        // Update total
+        const newTotal = baseTotal + tipAmount;
+        document.getElementById('order-total').textContent = '₹' + newTotal;
+        
+        // Update button text with payment method
+        const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+        const paymentLabels = {
+            'cod': 'Place Order (Cash on Delivery)',
+            'upi': 'Pay & Place Order (UPI)',
+            'card': 'Pay & Place Order (Card)',
+            'wallet': 'Pay & Place Order (Wallet)'
+        };
+        document.getElementById('place-order-text').textContent = paymentLabels[paymentMethod];
+    }
+    
+    // Add event listeners to payment methods for updating button text
+    document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
+        radio.addEventListener('change', updateTotal);
+    });
+    
+    // Initialize
+    updateTotal();
+</script>
+
+{% endblock %}

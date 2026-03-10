@@ -1,0 +1,260 @@
+{% extends 'myapp/base.html' %}
+{% load custom_filters %}
+{% block body %}
+
+<style>
+    :root {
+        --transition-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        --transition-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-40px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes fadeInScale {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-8px); }
+    }
+
+    @keyframes heartBeat {
+        0% { transform: scale(1); }
+        25% { transform: scale(1.2); }
+        50% { transform: scale(1); }
+        75% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+
+    .favorite-card {
+        animation: slideInUp 0.6s var(--transition-smooth) both;
+        transition: all 0.4s var(--transition-smooth);
+    }
+
+    .favorite-card:nth-child(1) { animation-delay: 0.1s; }
+    .favorite-card:nth-child(2) { animation-delay: 0.15s; }
+    .favorite-card:nth-child(3) { animation-delay: 0.2s; }
+    .favorite-card:nth-child(4) { animation-delay: 0.25s; }
+    .favorite-card:nth-child(5) { animation-delay: 0.3s; }
+    .favorite-card:nth-child(6) { animation-delay: 0.35s; }
+
+    .favorite-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 30px 60px rgba(245, 126, 32, 0.3);
+    }
+
+    .food-image {
+        transition: transform 0.6s var(--transition-smooth);
+    }
+
+    .favorite-card:hover .food-image {
+        transform: scale(1.1);
+    }
+
+    .remove-btn {
+        transition: all 0.4s var(--transition-smooth);
+    }
+
+    .remove-btn:hover {
+        transform: scale(1.1);
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+
+    .add-cart-btn {
+        transition: all 0.4s var(--transition-smooth);
+    }
+
+    .add-cart-btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 15px 30px rgba(34, 197, 94, 0.4);
+    }
+
+    .header-section {
+        animation: slideInLeft 1s var(--transition-smooth) forwards;
+    }
+
+    .header-section h1 {
+        animation: fadeInScale 1.2s var(--transition-smooth) 0.2s forwards;
+        opacity: 0;
+    }
+
+    .header-section p {
+        animation: fadeInScale 1.2s var(--transition-smooth) 0.4s forwards;
+        opacity: 0;
+    }
+
+    .empty-state {
+        animation: fadeInScale 0.8s var(--transition-smooth) forwards;
+    }
+
+    .dietary-badge {
+        transition: all 0.3s var(--transition-smooth);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 10px;
+    }
+
+    .dietary-badge.veg {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+    }
+
+    .dietary-badge.non_veg {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .dietary-badge.vegan {
+        background: linear-gradient(135deg, #8b5cf67c3a 0%, #ed 100%);
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    }
+
+    body.dark-mode .favorite-card {
+        background: linear-gradient(145deg, #292524 0%, #1c1917 100%);
+        border-color: rgba(251, 191, 36, 0.15);
+    }
+
+    body.dark-mode .bg-gray-50 {
+        background: rgba(41, 37, 36, 0.8) !important;
+    }
+
+    body.dark-mode .text-gray-700,
+    body.dark-mode .text-gray-600 {
+        color: #fef3c7 !important;
+    }
+
+    body.dark-mode .text-gray-500 {
+        color: #d6d3d1 !important;
+    }
+</style>
+
+<!-- Background Decorations -->
+<div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute top-20 -left-20 w-80 h-80 bg-red-400/10 rounded-full blur-3xl animate-float"></div>
+    <div class="absolute bottom-20 -right-20 w-96 h-96 bg-pink-400/10 rounded-full blur-3xl animate-float" style="animation-delay: 2s;"></div>
+</div>
+
+<!-- Header Section -->
+<div class="header-section py-16 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-05">
+        <div class="absolute top-10 left-10 w-40 h-40 bg-red-500 rounded-full mix-blend-multiply filter blur-xl animate-bounce"></div>
+        <div class="absolute bottom-10 right-10 w-40 h-40 bg-pink-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse"></div>
+    </div>
+    <div class="max-w-6xl mx-auto px-4 relative z-10 text-center">
+        <div class="text-7xl mb-4 animate-float">❤️</div>
+        <h1 class="text-5xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-red-700 via-pink-600 to-rose-600 mb-3">
+            My Favorites
+        </h1>
+        <p class="text-xl text-gray-700 font-medium">Your loved dishes in one place</p>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="max-w-7xl mx-auto px-4 pb-16 relative z-10">
+    {% if favorites %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for fav in favorites %}
+        <div class="favorite-card bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <!-- Image -->
+            <div class="relative h-56 overflow-hidden">
+                <img class="food-image w-full h-full object-cover" src="{{ fav.item.item_image }}" alt="{{ fav.item.item_name }}">
+                
+                <!-- Gradient Overlay -->
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                
+                <!-- Remove Button -->
+                <form method="POST" action="{% url 'myapp:remove_from_favorites' fav.item.id %}" class="absolute top-4 right-4">
+                    {% csrf_token %}
+                    <button type="submit" class="remove-btn w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg">
+                        <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                    </button>
+                </form>
+                
+                <!-- Dietary Badge -->
+                <div class="absolute bottom-4 left-4">
+                    {% if fav.item.dietary_type == 'veg' %}
+                        <span class="dietary-badge veg text-white px-3 py-1 rounded-full">🥬 VEG</span>
+                    {% elif fav.item.dietary_type == 'non_veg' %}
+                        <span class="dietary-badge non_veg text-white px-3 py-1 rounded-full">🍖 NON-VEG</span>
+                    {% elif fav.item.dietary_type == 'vegan' %}
+                        <span class="dietary-badge vegan text-white px-3 py-1 rounded-full">🌱 VEGAN</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Rating -->
+                <div class="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full flex items-center gap-1">
+                    <span class="text-yellow-500">⭐</span>
+                    <span class="text-sm font-bold text-gray-700">{{ fav.item.rating }}</span>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="p-6">
+                <h3 class="text-2xl font-bold text-gray-800 mb-3">{{ fav.item.item_name }}</h3>
+                <p class="text-gray-500 text-base mb-5 leading-relaxed">{{ fav.item.item_desc }}</p>
+                
+                <!-- Price -->
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-600">
+                        ₹{{ fav.item.item_price|discounted_price:10 }}
+                    </span>
+                    <span class="text-sm text-gray-400 line-through">₹{{ fav.item.item_price }}</span>
+                    <span class="text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded-full">-10%</span>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex gap-3">
+                    <a href="{% url 'myapp:detail' fav.item.id %}" class="flex-1 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold py-3 px-4 rounded-xl text-center shadow-lg hover:shadow-xl hover:shadow-orange-500/40 transition-all duration-300">
+                        View Details
+                    </a>
+                    <button onclick="addToCart({{ fav.item.id }}, 1, this)" class="add-cart-btn bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state text-center py-20">
+        <div class="text-8xl mb-6 animate-float">💔</div>
+        <p class="text-3xl font-bold text-gray-600 mb-3">No favorites yet</p>
+        <p class="text-xl text-gray-500 font-medium mb-6">Start adding your favorite dishes!</p>
+        <a href="{% url 'myapp:index' %}" class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold py-4 px-8 rounded-2xl shadow-2xl hover:shadow-xl hover:shadow-orange-500/40 transition-all duration-300">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            Browse Menu
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Back Link -->
+    <div class="text-center mt-12">
+        <a href="{% url 'myapp:index' %}" class="inline-flex items-center text-orange-600 font-semibold hover:text-orange-700 transition-all duration-300 px-6 py-3 rounded-full hover:bg-orange-50">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Back to Menu
+        </a>
+    </div>
+</div>
+
+{% endblock %}
+

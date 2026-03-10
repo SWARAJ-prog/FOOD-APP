@@ -45,5 +45,48 @@ urlpatterns = [
 
     path('update/<int:pk>/',views.ItemUpdateView.as_view(),name='update_item'),
     path('delete/<int:pk>/',views.ItemDeleteView.as_view(),name='delete_item'),
+    
+    # ===================== NEW FEATURES URLs =====================
+    
+    # Review URLs
+    path('review/<int:item_id>/', views.add_review, name='add_review'),
+    path('review/helpful/<int:review_id>/', views.mark_review_helpful, name='mark_review_helpful'),
+    
+    # Address URLs
+    path('addresses/', views.addresses_view, name='addresses'),
+    path('addresses/add/', views.add_address, name='add_address'),
+    path('addresses/edit/<int:address_id>/', views.edit_address, name='edit_address'),
+    path('addresses/delete/<int:address_id>/', views.delete_address, name='delete_address'),
+    path('addresses/set-default/<int:address_id>/', views.set_default_address, name='set_default_address'),
+    
+    # Favorites URLs
+    path('favorites/', views.favorites_view, name='favorites'),
+    path('favorites/add/<int:item_id>/', views.add_to_favorites, name='add_to_favorites'),
+    path('favorites/remove/<int:item_id>/', views.remove_from_favorites, name='remove_from_favorites'),
+    path('favorites/check/<int:item_id>/', views.check_favorite, name='check_favorite'),
+    
+    # Order Tracking URLs
+    path('orders/', views.my_orders_view, name='my_orders'),
+    path('orders/track/<int:order_id>/', views.order_tracking_view, name='order_tracking'),
+    path('orders/reorder/<int:order_id>/', views.reorder_items, name='reorder_items'),
+    
+    # Category URLs
+    path('categories/', views.category_list, name='categories'),
+    path('category/<slug:category_slug>/', views.category_detail, name='category_detail'),
+    
+    # Special Items URLs
+    path('popular/', views.popular_items, name='popular_items'),
+    path('specials/', views.special_items, name='special_items'),
+    path('new-arrivals/', views.new_arrivals, name='new_arrivals'),
+    
+    # Restaurant URLs
+    path('restaurants/', views.restaurant_list, name='restaurants'),
+    path('restaurant/<slug:slug>/', views.restaurant_detail, name='restaurant_detail'),
+    path('restaurant/<int:restaurant_id>/review/', views.add_restaurant_review, name='add_restaurant_review'),
+    
+    # Checkout URLs
+    path('checkout/', views.checkout_view, name='checkout'),
+    path('checkout/place-order/', views.place_order, name='place_order'),
+    path('order-confirmation/<int:order_id>/', views.order_confirmation, name='order_confirmation'),
 ]
 # here pk is primary key which is by default used in class based views instead of id

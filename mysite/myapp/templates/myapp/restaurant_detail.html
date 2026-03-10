@@ -1,0 +1,328 @@
+{% extends 'myapp/base.html' %}
+{% load custom_filters %}
+{% block body %}
+
+<style>
+    /* Restaurant Header */
+    .restaurant-header {
+        background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.7));
+    }
+
+    /* Menu Category Tabs */
+    .menu-tab {
+        transition: all 0.3s ease;
+    }
+
+    .menu-tab:hover, .menu-tab.active {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+    }
+
+    /* Food Item Card */
+    .food-item-card {
+        transition: all 0.3s ease;
+    }
+
+    .food-item-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 30px rgba(245, 126, 32, 0.2);
+    }
+
+    /* Rating Stars */
+    .star-rating .star {
+        transition: all 0.2s ease;
+    }
+
+    .star-rating .star:hover {
+        transform: scale(1.2);
+    }
+</style>
+
+<!-- Restaurant Header -->
+<div class="relative h-72 md:h-80 overflow-hidden">
+    {% if restaurant.cover_image %}
+    <img src="{{ restaurant.cover_image.url }}" alt="{{ restaurant.restaurant_name }}" class="w-full h-full object-cover">
+    {% else %}
+    <div class="w-full h-full bg-gradient-to-br from-orange-300 to-amber-400 flex items-center justify-center">
+        <span class="text-8xl">🍽️</span>
+    </div>
+    {% endif %}
+    
+    <!-- Gradient Overlay -->
+    <div class="absolute inset-0 restaurant-header"></div>
+    
+    <!-- Back Button -->
+    <div class="absolute top-20 left-4 z-10">
+        <a href="{% url 'myapp:restaurants' %}" class="inline-flex items-center gap-2 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg hover:bg-white transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            Back
+        </a>
+    </div>
+</div>
+
+<!-- Restaurant Info Bar -->
+<div class="max-w-7xl mx-auto px-4 -mt-20 relative z-20">
+    <div class="bg-white rounded-3xl shadow-2xl p-6">
+        <div class="flex flex-col lg:flex-row gap-6">
+            <!-- Left: Logo & Basic Info -->
+            <div class="flex gap-4 lg:w-1/3">
+                <!-- Restaurant Logo -->
+                <div class="w-24 h-24 rounded-2xl overflow-hidden shadow-lg flex-shrink-0 bg-gradient-to-br from-orange-100 to-amber-100 flex items-center justify-center">
+                    {% if restaurant.logo %}
+                    <img src="{{ restaurant.logo.url }}" alt="{{ restaurant.restaurant_name }}" class="w-full h-full object-cover">
+                    {% else %}
+                    <span class="text-4xl">🍽️</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Name & Rating -->
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <h1 class="text-2xl md:text-3xl font-bold text-gray-900">{{ restaurant.restaurant_name }}</h1>
+                        {% if restaurant.is_verified %}
+                        <span class="text-blue-500" title="Verified">✅</span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Rating -->
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="flex items-center gap-1 bg-green-500 text-white px-2 py-1 rounded-lg">
+                            <span class="font-bold">{{ restaurant.rating }}</span>
+                            <span>⭐</span>
+                        </div>
+                        <span class="text-gray-500">({{ restaurant.total_reviews }} reviews)</span>
+                    </div>
+                    
+                    <!-- Location -->
+                    <p class="text-gray-600 flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        </svg>
+                        {{ restaurant.city }}, {{ restaurant.state }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Quick Stats -->
+            <div class="lg:w-2/3 flex flex-wrap gap-4 items-center justify-start lg:justify-end">
+                <!-- Status -->
+                <div class="text-center">
+                    {% if restaurant.is_open %}
+                    <span class="block text-2xl mb-1">🟢</span>
+                    <span class="font-bold text-green-600">Open Now</span>
+                    {% else %}
+                    <span class="block text-2xl mb-1">🔴</span>
+                    <span class="font-bold text-red-600">Closed</span>
+                    {% endif %}
+                </div>
+
+                <!-- Delivery Time -->
+                <div class="text-center px-4 border-l">
+                    <span class="block text-2xl mb-1">🚚</span>
+                    <span class="font-bold text-gray-700">{{ restaurant.get_total_delivery_time }} min</span>
+                    <span class="text-xs text-gray-500 block">Delivery Time</span>
+                </div>
+
+                <!-- Minimum Order -->
+                <div class="text-center px-4 border-l">
+                    <span class="block text-2xl mb-1">💰</span>
+                    <span class="font-bold text-gray-700">₹{{ restaurant.minimum_order }}</span>
+                    <span class="text-xs text-gray-500 block">Min Order</span>
+                </div>
+
+                <!-- Delivery Fee -->
+                <div class="text-center px-4 border-l">
+                    <span class="block text-2xl mb-1">📦</span>
+                    {% if restaurant.delivery_fee > 0 %}
+                    <span class="font-bold text-gray-700">₹{{ restaurant.delivery_fee }}</span>
+                    {% else %}
+                    <span class="font-bold text-green-600">FREE</span>
+                    {% endif %}
+                    <span class="text-xs text-gray-500 block">Delivery</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cuisines -->
+        {% if restaurant.cuisines.exists %}
+        <div class="mt-4 pt-4 border-t border-gray-100">
+            <div class="flex flex-wrap gap-2">
+                {% for cuisine in restaurant.cuisines.all %}
+                <span class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-sm font-medium">
+                    {{ cuisine.icon }} {{ cuisine.name }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Active Offers -->
+{% if restaurant.offers.exists %}
+<div class="max-w-7xl mx-auto px-4 mt-6">
+    <div class="bg-gradient-to-r from-red-500 to-pink-500 rounded-2xl p-4 shadow-lg">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">🎉</span>
+                <div>
+                    <h3 class="text-white font-bold text-lg">Active Offers</h3>
+                    <p class="text-white/80 text-sm">{{ restaurant.offers.first.title }}</p>
+                </div>
+            </div>
+            <div class="text-white font-bold text-2xl">
+                {{ restaurant.offers.first.discount_percent }}% OFF
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Menu Section -->
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Menu Categories Sidebar -->
+        <div class="lg:w-1/4">
+            <div class="bg-white rounded-2xl shadow-lg p-4 sticky top-24">
+                <h3 class="font-bold text-gray-800 mb-4 text-lg">🍽️ Menu</h3>
+                
+                <!-- Category Tabs -->
+                <div class="space-y-2">
+                    <a href="#all" class="menu-tab active block w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-700">
+                        All Items
+                        <span class="float-right">{{ items|length }}</span>
+                    </a>
+                    {% for category in categories %}
+                    <a href="#category-{{ category.id }}" class="menu-tab block w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-700">
+                        {{ category.name }}
+                        <span class="float-right">{{ category.item_set.count }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Items Grid -->
+        <div class="lg:w-3/4">
+            {% if items %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {% for item in items %}
+                <div class="food-item-card bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="relative h-40 overflow-hidden">
+                        <img src="{{ item.item_image }}" alt="{{ item.item_name }}" class="w-full h-full object-cover">
+                        
+                        <!-- Dietary Badge -->
+                        <div class="absolute top-3 left-3">
+                            {% if item.dietary_type == 'veg' %}
+                            <span class="bg-green-500 text-white px-2 py-1 rounded text-xs font-bold">🥬 VEG</span>
+                            {% elif item.dietary_type == 'non_veg' %}
+                            <span class="bg-red-500 text-white px-2 py-1 rounded text-xs font-bold">🍖 NON-VEG</span>
+                            {% else %}
+                            <span class="bg-purple-500 text-white px-2 py-1 rounded text-xs font-bold">🌱 VEGAN</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Discount Badge -->
+                        {% if item.discount_percent > 0 %}
+                        <div class="absolute top-3 right-3 bg-red-500 text-white px-2 py-1 rounded text-xs font-bold">
+                            {{ item.discount_percent }}% OFF
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="p-4">
+                        <h4 class="font-bold text-gray-900 text-lg mb-1">{{ item.item_name }}</h4>
+                        <p class="text-gray-600 text-sm mb-3 line-clamp-2">{{ item.item_desc }}</p>
+
+                        <!-- Quick Info -->
+                        <div class="flex gap-3 text-xs text-gray-500 mb-3">
+                            <span>⏱️ {{ item.prep_time_minutes|add:item.cook_time_minutes }} min</span>
+                            <span>🔥 {{ item.calories }} cal</span>
+                            <span>⭐ {{ item.rating }}</span>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-gray-400 line-through text-sm">₹{{ item.item_price }}</span>
+                                <span class="text-xl font-bold text-orange-600 ml-2">₹{{ item.item_price|discounted_price:item.discount_percent }}</span>
+                            </div>
+                            
+                            {% if item.is_available %}
+                            <button onclick="addToCart({{ item.id }}, 1, this)" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-xl font-semibold transition-all">
+                                Add +
+                            </button>
+                            {% else %}
+                            <span class="bg-gray-200 text-gray-500 px-4 py-2 rounded-xl font-semibold">Sold Out</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-12">
+                <div class="text-6xl mb-4">🍽️</div>
+                <p class="text-xl text-gray-600">No items available yet</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Reviews Section -->
+<div class="max-w-7xl mx-auto px-4 py-8 bg-gray-50 rounded-3xl mb-8">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">⭐ Reviews</h2>
+    
+    {% if restaurant.reviews.exists %}
+    <div class="space-y-4">
+        {% for review in restaurant.reviews.all|slice:":5" %}
+        <div class="bg-white rounded-2xl p-6 shadow-md">
+            <div class="flex items-start justify-between mb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-gradient-to-br from-orange-400 to-amber-500 rounded-full flex items-center justify-center text-white font-bold">
+                        {{ review.user.username|make_list|first|upper }}
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-gray-800">{{ review.user.username }}</h4>
+                        <div class="flex items-center gap-1">
+                            {% for i in "12345"|make_list %}
+                            <span class="{% if forloop.counter <= review.rating %}text-yellow-400{% else %}text-gray-300{% endif %}">★</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <span class="text-gray-500 text-sm">{{ review.created_at|timesince }} ago</span>
+            </div>
+            
+            {% if review.title %}
+            <h5 class="font-semibold text-gray-800 mb-1">{{ review.title }}</h5>
+            {% endif %}
+            
+            {% if review.comment %}
+            <p class="text-gray-600">{{ review.comment }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if restaurant.total_reviews > 5 %}
+    <div class="text-center mt-6">
+        <a href="#" class="inline-block px-6 py-3 bg-orange-500 text-white rounded-full font-bold hover:bg-orange-600 transition-all">
+            View All {{ restaurant.total_reviews }} Reviews →
+        </a>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div class="text-center py-8">
+        <div class="text-5xl mb-4">💬</div>
+        <p class="text-gray-600">No reviews yet</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+

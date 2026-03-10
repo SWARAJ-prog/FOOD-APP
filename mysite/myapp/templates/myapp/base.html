@@ -6,6 +6,12 @@ p<!DOCTYPE html>
     <title>FlavorVault - Culinary Delights</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Leaflet JS for Maps -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
     <style>
 
         * {
@@ -1353,6 +1359,346 @@ p<!DOCTYPE html>
         .hidden-slider {
             display: none !important;
         }
+
+        /* ============================================
+           SOPHISTICATED JOURNEY V2 STYLES
+           ============================================ */
+        
+        /* 3D Card Transform for Journey Modal */
+        .journey-card-3d {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            transition: transform 0.5s ease;
+        }
+        
+        .journey-card-3d:hover {
+            transform: rotateX(5deg) rotateY(-5deg) translateZ(10px);
+        }
+
+        /* Enhanced Progress Ring */
+        .journey-progress-ring {
+            position: relative;
+            width: 180px;
+            height: 180px;
+        }
+        
+        .journey-progress-ring svg {
+            transform: rotate(-90deg);
+            filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.3));
+        }
+        
+        .journey-progress-ring circle {
+            transition: stroke-dashoffset 1s ease;
+        }
+
+        /* Points Counter Animation */
+        @keyframes points-counter {
+            from { opacity: 0; transform: scale(0.5); }
+            50% { transform: scale(1.2); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .animate-points {
+            animation: points-counter 0.8s ease forwards;
+        }
+
+        /* Badge Glow Effect */
+        @keyframes badge-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(251, 191, 36, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(251, 191, 36, 0.8), 0 0 50px rgba(251, 191, 36, 0.4); }
+        }
+        
+        .badge-glow {
+            animation: badge-glow 2s ease-in-out infinite;
+        }
+
+        /* Tier Progress Bar */
+        .tier-progress {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24, #f59e0b);
+            background-size: 200% 100%;
+            animation: shimmer 3s linear infinite;
+        }
+
+        /* Story Progress Bar */
+        .story-progress {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .story-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+
+        /* Milestone Celebration */
+        @keyframes milestone-pop {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.3); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .milestone-pop {
+            animation: milestone-pop 0.6s ease forwards;
+        }
+
+        /* Streak Fire Animation */
+        @keyframes fire-flicker {
+            0%, 100% { transform: scale(1) rotate(-2deg); }
+            25% { transform: scale(1.1) rotate(2deg); }
+            50% { transform: scale(0.95) rotate(-1deg); }
+            75% { transform: scale(1.05) rotate(1deg); }
+        }
+        
+        .fire-flicker {
+            animation: fire-flicker 0.5s ease-in-out infinite;
+        }
+
+        /* Sparkle Effect */
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1) rotate(180deg); }
+        }
+        
+        .sparkle {
+            animation: sparkle 1s ease-in-out infinite;
+        }
+
+        /* New Stage Animations */
+        
+        /* Cart Review Stage */
+        @keyframes cart-float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+        .animate-cart-float {
+            animation: cart-float 3s ease-in-out infinite;
+        }
+
+        /* Quality Check Stage */
+        @keyframes check-pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+        .animate-check-pulse {
+            animation: check-pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes verify-badge {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .animate-verify {
+            animation: verify-badge 0.5s ease forwards;
+        }
+
+        /* Ready for Pickup Stage */
+        @keyframes package-shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+        .animate-package {
+            animation: package-shake 0.5s ease-in-out infinite;
+        }
+        
+        @keyframes handover {
+            0% { transform: translateX(-100px); opacity: 0; }
+            50% { transform: translateX(0); opacity: 1; }
+            100% { transform: translateX(100px); opacity: 0; }
+        }
+        .animate-handover {
+            animation: handover 2s ease-in-out infinite;
+        }
+
+        /* Arriving Stage */
+        @keyframes location-ping {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+        }
+        .animate-ping-location {
+            animation: location-ping 1s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-ring-location {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+        .animate-ring-location {
+            animation: pulse-ring-location 1.5s ease-out infinite;
+        }
+
+        /* Delivered Stage - Enhanced Confetti */
+        @keyframes confetti-burst {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg) scale(0); opacity: 0; }
+        }
+        
+        .confetti-burst {
+            animation: confetti-burst 3s ease-out forwards;
+        }
+
+        /* Interactive Touch/Drag */
+        .journey-stage {
+            touch-action: pan-x pan-y;
+            cursor: grab;
+        }
+        
+        .journey-stage:active {
+            cursor: grabbing;
+        }
+
+        /* Gamification Stats */
+        .gamification-stats {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.05));
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+
+        /* Achievement Badge */
+        .achievement-badge {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .achievement-badge:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.5);
+        }
+        
+        .achievement-badge.locked {
+            filter: grayscale(100%);
+            opacity: 0.5;
+        }
+
+        /* Streak Counter */
+        .streak-counter {
+            background: linear-gradient(135deg, #ef4444, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+
+        /* Enhanced Story Messages */
+        .story-message {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(254, 243, 199, 0.9));
+            border-left: 4px solid #f59e0b;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        body.dark-mode .story-message {
+            background: linear-gradient(135deg, rgba(41, 37, 36, 0.9), rgba(28, 25, 23, 0.9));
+            border-left-color: #f59e0b;
+        }
+
+        /* Personalized Greeting */
+        .greeting-message {
+            font-size: 1.1rem;
+            color: #f59e0b;
+            font-weight: 600;
+        }
+
+        /* Reward Popup */
+        .reward-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #fff, #fef3c7);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+        
+        .reward-popup.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        /* Quick Stats Bar */
+        .quick-stats {
+            display: flex;
+            gap: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .quick-stat {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .quick-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+        
+        .quick-stat-label {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .journey-progress-ring {
+                width: 140px;
+                height: 140px;
+            }
+            
+            .achievement-badge {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+            
+            .quick-stats {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Respect Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            .journey-card-3d,
+            .badge-glow,
+            .animate-points,
+            .milestone-pop,
+            .fire-flicker,
+            .sparkle,
+            .animate-cart-float,
+            .animate-check-pulse,
+            .animate-verify,
+            .animate-package,
+            .animate-handover,
+            .animate-ping-location,
+            .animate-ring-location,
+            .confetti-burst {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
     </style>
 
 
@@ -1524,8 +1870,9 @@ p<!DOCTYPE html>
     </div>
 
     <nav class="fixed top-0 left-0 right-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 py-3 flex justify-between items-center">
-            <a href="{% url 'myapp:index' %}" class="logo-container">
+        <div class="max-w-8xl mx-auto px-4 lg:px-6 py-3 flex justify-between items-center">
+            <!-- Logo Section -->
+            <a href="{% url 'myapp:index' %}" class="logo-container flex items-center gap-3">
                 <div class="logo-icon">
                     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <ellipse cx="32" cy="52" rx="24" ry="8" fill="white" opacity="0.9"/>
@@ -1545,50 +1892,190 @@ p<!DOCTYPE html>
                 </div>
             </a>
 
-            <div class="hidden md:flex space-x-4">
-                <a href="{% url 'myapp:contact' %}" class="nav-link">Contact</a>
-                <a href="{% url 'myapp:about' %}" class="nav-link">About Us</a>
-                <button onclick="openOrderProcessModal()" class="nav-link" id="JourneyBtn">Journey</button>
-
+            <!-- Desktop Navigation Links -->
+            <div class="hidden lg:flex items-center justify-center gap-1 flex-1 px-8">
+                <a href="{% url 'myapp:categories' %}" class="nav-link px-4 py-3">Categories</a>
+                <a href="{% url 'myapp:popular_items' %}" class="nav-link px-4 py-3">Popular</a>
+                <a href="{% url 'myapp:special_items' %}" class="nav-link px-4 py-3">Specials</a>
+                <a href="{% url 'myapp:new_arrivals' %}" class="nav-link px-4 py-3">New Arrivals</a>
+                <a href="{% url 'myapp:contact' %}" class="nav-link px-4 py-3">Contact</a>
+                <a href="{% url 'myapp:about' %}" class="nav-link px-4 py-3">About Us</a>
+                <button onclick="openOrderProcessModal()" class="nav-link px-4 py-3" id="JourneyBtn">Journey</button>
             </div>
 
-
-            <div class="user-section">
-                <button id="themeToggle" class="theme-toggle keyboard-focus" title="Toggle Dark Mode">
+            <!-- User Section & Actions -->
+            <div class="flex items-center gap-2 lg:gap-3">
+                <!-- Theme Toggle -->
+                <button id="themeToggle" class="theme-toggle keyboard-focus flex-shrink-0" title="Toggle Dark Mode">
                     <span class="toggle-thumb">🌙</span>
                 </button>
                 
-                <a href="{% url 'myapp:cart' %}" class="relative nav-link" title="Shopping Cart">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <!-- Cart Button -->
+                <a href="{% url 'myapp:cart' %}" class="relative p-2 lg:p-2.5 rounded-xl nav-link flex items-center justify-center" title="Shopping Cart">
+                    <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
                     </svg>
-                    <span id="cartBadge" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                    <span id="cartBadge" class="absolute -top-1 -right-1 lg:-top-2 lg:-right-2 bg-red-500 text-white text-xs font-bold rounded-full w-4 h-4 lg:w-5 lg:h-5 flex items-center justify-center hidden">0</span>
                 </a>
                 
                 {% if user.is_authenticated %}
-                    <a href="{% url 'myapp:create_item' %}" class="add-dish-btn">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                        </svg>
-                        <span>Add Dish</span>
-                    </a>
+                    <!-- User Dropdown -->
+                    <div class="relative" id="userDropdown">
+                        <button class="username-btn flex items-center gap-1 lg:gap-2 py-2 px-3 lg:px-4">
+                            <span class="text-base lg:text-lg">👤</span>
+                            <span class="hidden md:inline text-sm lg:text-base">{{user.username|truncatechars:10}}</span>
+                            <svg class="w-4 h-4 hidden lg:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <!-- Dropdown Menu -->
+                        <div class="absolute right-0 mt-2 w-48 lg:w-56 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-orange-100 dark:border-orange-700 overflow-hidden hidden" id="dropdownMenu">
+                            <div class="py-2">
+                                <a href="{% url 'profile' %}" class="flex items-center gap-3 px-4 py-2.5 text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                                    <span>👤</span>
+                                    <span>Profile</span>
+                                </a>
+                                <a href="{% url 'myapp:my_orders' %}" class="flex items-center gap-3 px-4 py-2.5 text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                                    <span>📦</span>
+                                    <span>My Orders</span>
+                                </a>
+                                <a href="{% url 'myapp:favorites' %}" class="flex items-center gap-3 px-4 py-2.5 text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                                    <span>❤️</span>
+                                    <span>Favorites</span>
+                                </a>
+                                <a href="{% url 'myapp:create_item' %}" class="flex items-center gap-3 px-4 py-2.5 text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                                    <span>➕</span>
+                                    <span>Add Dish</span>
+                                </a>
+                                <a href="{% url 'myapp:addresses' %}" class="flex items-center gap-3 px-4 py-2.5 text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                                    <span>📍</span>
+                                    <span>Addresses</span>
+                                </a>
+                                <hr class="my-2 border-gray-100 dark:border-gray-700">
+                                <a href="{% url 'logout' %}" class="flex items-center gap-3 px-4 py-2.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
+                                    <span>🚪</span>
+                                    <span>Logout</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                     
-                    <a href="{% url 'profile' %}" class="nav-link username-btn">
-                        <span class="text-lg">👤</span>
-                        <span>{{user.username|truncatechars:12}}</span>
-                    </a>
-                    <a href="{% url 'logout' %}" class="nav-link auth-btn">
-                        <span>Logout</span>
-                        <span>←</span>
-                    </a>
                 {% else %}
-                    <a href="{% url 'login' %}" class="nav-link auth-btn">
+                    <a href="{% url 'login' %}" class="auth-btn px-4 lg:px-6 py-2 text-sm lg:text-base whitespace-nowrap">
                         Login
                     </a>
                 {% endif %}
+
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl nav-link" onclick="toggleMobileMenu()">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" id="menuIcon">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                    <svg class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" id="closeIcon">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
             </div>
         </div>
     </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenu" class="fixed inset-0 z-40 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="toggleMobileMenu()"></div>
+        <div class="absolute right-0 top-0 h-full w-72 lg:w-80 bg-white dark:bg-gray-800 shadow-2xl transform translate-x-full transition-transform duration-300" id="mobileMenuPanel">
+            <div class="p-6">
+                <!-- Mobile Logo -->
+                <div class="flex items-center gap-3 mb-8 pb-4 border-b border-gray-100 dark:border-gray-700">
+                    <div class="logo-icon w-10 h-10">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <ellipse cx="32" cy="52" rx="24" ry="8" fill="#f59e0b" opacity="0.9"/>
+                            <path d="M8 44h48v8c0 4-8 8-24 8s-24-4-24-8v-8z" fill="#f59e0b"/>
+                            <ellipse cx="32" cy="32" rx="18" ry="10" fill="#fef3e2"/>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-main text-lg">FlavorVault</span>
+                        <span class="logo-tagline text-xs">Fine Dining</span>
+                    </div>
+                </div>
+
+                <!-- Mobile User Info -->
+                {% if user.is_authenticated %}
+                <div class="mb-6 p-4 bg-orange-50 dark:bg-orange-900/20 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">👤</span>
+                        <div>
+                            <p class="font-semibold text-gray-800 dark:text-white">{{user.username}}</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Welcome back!</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Mobile Navigation Links -->
+                <div class="space-y-2">
+                    <a href="{% url 'myapp:categories' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                        <span>📁</span>
+                        <span class="font-medium">Categories</span>
+                    </a>
+                    <a href="{% url 'myapp:popular_items' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                        <span>🔥</span>
+                        <span class="font-medium">Popular</span>
+                    </a>
+                    <a href="{% url 'myapp:special_items' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                        <span>⭐</span>
+                        <span class="font-medium">Specials</span>
+                    </a>
+                    <a href="{% url 'myapp:new_arrivals' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                        <span>🆕</span>
+                        <span class="font-medium">New Arrivals</span>
+                    </a>
+                    <a href="{% url 'myapp:contact' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                        <span>📞</span>
+                        <span class="font-medium">Contact</span>
+                    </a>
+                    <a href="{% url 'myapp:about' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                        <span>ℹ️</span>
+                        <span class="font-medium">About Us</span>
+                    </a>
+                    
+                    <hr class="my-4 border-gray-100 dark:border-gray-700">
+                    
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'myapp:my_orders' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                        <span>📦</span>
+                        <span class="font-medium">My Orders</span>
+                    </a>
+                    <a href="{% url 'myapp:favorites' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                        <span>❤️</span>
+                        <span class="font-medium">Favorites</span>
+                    </a>
+                    <a href="{% url 'myapp:addresses' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                        <span>📍</span>
+                        <span class="font-medium">Addresses</span>
+                    </a>
+                    <a href="{% url 'profile' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                        <span>👤</span>
+                        <span class="font-medium">Profile</span>
+                    </a>
+                    <button onclick="openOrderProcessModal()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 dark:text-gray-200 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors">
+                        <span>🚚</span>
+                        <span class="font-medium">Order Journey</span>
+                    </button>
+                    <a href="{% url 'logout' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
+                        <span>🚪</span>
+                        <span class="font-medium">Logout</span>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white">
+                        <span>🔑</span>
+                        <span class="font-medium">Login</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
 
     <div class="pt-20">
         {% if messages %}
@@ -1702,23 +2189,40 @@ p<!DOCTYPE html>
                 <div id="progressBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-500 transition-all duration-1000 ease-out" style="width: 0%"></div>
             </div>
 
-            <!-- Stage Indicators -->
-            <div class="flex justify-between px-8 py-4 bg-gray-50 dark:bg-gray-700/50">
-                <div class="stage-indicator flex flex-col items-center gap-2" data-stage="1">
-                    <div class="w-10 h-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-xl transition-all duration-500">📝</div>
-                    <span class="text-xs font-semibold text-gray-600 dark:text-gray-300">Order</span>
+            <!-- Stage Indicators - 8 Stages -->
+            <div class="flex justify-between px-4 py-3 bg-gray-50 dark:bg-gray-700/50 overflow-x-auto">
+                <div class="stage-indicator flex flex-col items-center gap-1 min-w-[60px]" data-stage="1">
+                    <div class="w-8 h-8 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-lg transition-all duration-500">🛒</div>
+                    <span class="text-[10px] font-semibold text-gray-600 dark:text-gray-300">Cart</span>
                 </div>
-                <div class="stage-indicator flex flex-col items-center gap-2" data-stage="2">
-                    <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-xl transition-all duration-500">👨‍🍳</div>
-                    <span class="text-xs font-semibold text-gray-400 dark:text-gray-500">Preparing</span>
+                <div class="stage-indicator flex flex-col items-center gap-1 min-w-[60px]" data-stage="2">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-lg transition-all duration-500">📝</div>
+                    <span class="text-[10px] font-semibold text-gray-400 dark:text-gray-500">Order</span>
                 </div>
-                <div class="stage-indicator flex flex-col items-center gap-2" data-stage="3">
-                    <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-xl transition-all duration-500">🚗</div>
-                    <span class="text-xs font-semibold text-gray-400 dark:text-gray-500">Delivery</span>
+                <div class="stage-indicator flex flex-col items-center gap-1 min-w-[60px]" data-stage="3">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-lg transition-all duration-500">✅</div>
+                    <span class="text-[10px] font-semibold text-gray-400 dark:text-gray-500">Confirm</span>
                 </div>
-                <div class="stage-indicator flex flex-col items-center gap-2" data-stage="4">
-                    <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-xl transition-all duration-500">⭐</div>
-                    <span class="text-xs font-semibold text-gray-400 dark:text-gray-500">Feedback</span>
+                <div class="stage-indicator flex flex-col items-center gap-1 min-w-[60px]" data-stage="4">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-lg transition-all duration-500">👨‍🍳</div>
+                    <span class="text-[10px] font-semibold text-gray-400 dark:text-gray-500">Cooking</span>
+                </div>
+                <div class="stage-indicator flex flex-col items-center gap-1 min-w-[60px]" data-stage="5">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-lg transition-all duration-500">🔍</div>
+                    <span class="text-[10px] font-semibold text-gray-400 dark:text-gray-500">Quality</span>
+                </div>
+                <div class="stage-indicator flex flex-col items-center gap-1 min-w-[60px]" data-stage="6">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-lg transition-all duration-500">📦</div>
+                    <span class="text-[10px] font-semibold text-gray-400 dark:text-gray-500">Ready</span>
+                </div>
+                <div class="stage-indicator flex flex-col items-center gap-1 min-w-[60px]" data-stage="7">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-lg transition-all duration-500">🚗</div>
+                    <span class="text-[10px] font-semibold text-gray-400 dark:text-gray-500">Delivery</span>
+                </div>
+                <div class="stage-indicator flex flex-col items-center gap-1 min-w-[60px]" data-stage="8">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-lg transition-all duration-500">⭐</div>
+                    <span class="text-[10px] font-semibold text-gray-400 dark:text-gray-500">Done</span>
+                </div> REPLACE
                 </div>
             </div>
 
@@ -2111,21 +2615,122 @@ p<!DOCTYPE html>
             });
         }
 
+        // ===================== FAVORITE FUNCTIONALITY =====================
+        
+        // Get CSRF token from cookie
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Toggle favorite - Add/Remove from favorites via AJAX
         function toggleFavorite(btn, itemId) {
-            btn.classList.toggle('active');
-            const isActive = btn.classList.contains('active');
+            // Check if user is authenticated
+            const isAuthenticated = {{ user.is_authenticated|lower }};
             
-            if (isActive) {
-                showToast('❤️ Added to favorites!', 'success');
-            } else {
-                showToast('💔 Removed from favorites', 'info');
+            if (!isAuthenticated) {
+                showToast('Please login to add favorites ❤️', 'warning');
+                // Redirect to login page
+                window.location.href = '{% url "login" %}?next={{ request.path }}';
+                return;
             }
             
+            const csrfToken = getCookie('csrftoken');
+            const isActive = btn.classList.contains('active');
+            
+            // Determine the URL based on current state
+            // If already active, we want to remove; if not active, we want to add
+            const url = isActive 
+                ? `/favorites/remove/${itemId}/` 
+                : `/favorites/add/${itemId}/`;
+            
+            // Optimistic UI update - toggle immediately for better UX
+            btn.classList.toggle('active');
+            
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': csrfToken
+                },
+                body: new URLSearchParams({
+                    'csrfmiddlewaretoken': csrfToken
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (isActive) {
+                        // Was removed
+                        showToast('💔 Removed from favorites', 'info');
+                    } else {
+                        // Was added
+                        showToast('❤️ Added to favorites!', 'success');
+                    }
+                } else {
+                    // Revert optimistic update on error
+                    btn.classList.toggle('active');
+                    showToast(data.message || 'Error updating favorites', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error updating favorite:', error);
+                // Revert optimistic update on error
+                btn.classList.toggle('active');
+                showToast('Error updating favorites', 'error');
+            });
+            
+            // Animation
             btn.style.transform = 'scale(1.3)';
             setTimeout(() => {
                 btn.style.transform = '';
             }, 200);
         }
+
+        // Check if items are in favorites on page load
+        function checkFavorites() {
+            const isAuthenticated = {{ user.is_authenticated|lower }};
+            if (!isAuthenticated) return;
+            
+            const favoriteButtons = document.querySelectorAll('.favorite-btn[data-item-id]');
+            if (favoriteButtons.length === 0) return;
+            
+            // Collect all item IDs to check
+            const itemIds = Array.from(favoriteButtons).map(btn => btn.dataset.itemId);
+            
+            // Check each item
+            favoriteButtons.forEach(btn => {
+                const itemId = btn.dataset.itemId;
+                const csrfToken = getCookie('csrftoken');
+                
+                fetch(`/favorites/check/${itemId}/`, {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.is_favorite) {
+                        btn.classList.add('active');
+                    }
+                })
+                .catch(error => console.error('Error checking favorite:', error));
+            });
+        }
+
+        // Run on page load
+        document.addEventListener('DOMContentLoaded', checkFavorites);
 
         function initStarRatings() {
             const ratings = document.querySelectorAll('.star-rating');
@@ -2197,16 +2802,34 @@ p<!DOCTYPE html>
         });
 
         function addToCart(itemId, quantity, button) {
-            const formData = new FormData();
-            formData.append('quantity', quantity);
-            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
-            
-            fetch(`/myapp/cart/add/${itemId}/`, {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
+            // Get CSRF token from cookie
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
                 }
+                return cookieValue;
+            }
+
+            const csrfToken = getCookie('csrftoken');
+            
+            fetch(`/cart/add/${itemId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': csrfToken
+                },
+                body: new URLSearchParams({
+                    'quantity': quantity,
+                    'csrfmiddlewaretoken': csrfToken
+                })
             })
             .then(response => response.json())
             .then(data => {
@@ -2272,7 +2895,7 @@ p<!DOCTYPE html>
 
         function updateFloatingCart() {
             // Use the cart items API which has discounted prices
-            fetch('/myapp/api/cart-items/')
+            fetch('/api/cart-items/')
                 .then(response => response.json())
                 .then(cartData => {
                     const floatingCart = document.getElementById('floatingCart');
@@ -2727,6 +3350,62 @@ p<!DOCTYPE html>
                 closeOrderProcessModal();
             }, 1500);
         }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuPanel = document.getElementById('mobileMenuPanel');
+            const menuIcon = document.getElementById('menuIcon');
+            const closeIcon = document.getElementById('closeIcon');
+            
+            if (mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.remove('hidden');
+                mobileMenuPanel.classList.remove('translate-x-full');
+                document.body.style.overflow = 'hidden';
+                menuIcon.classList.add('hidden');
+                closeIcon.classList.remove('hidden');
+            } else {
+                mobileMenu.classList.add('hidden');
+                mobileMenuPanel.classList.add('translate-x-full');
+                document.body.style.overflow = '';
+                menuIcon.classList.remove('hidden');
+                closeIcon.classList.add('hidden');
+            }
+        }
+
+        // User Dropdown Toggle
+        const userDropdown = document.getElementById('userDropdown');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+        
+        if (userDropdown && dropdownMenu) {
+            userDropdown.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdownMenu.classList.toggle('hidden');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!userDropdown.contains(e.target)) {
+                    dropdownMenu.classList.add('hidden');
+                }
+            });
+        }
+
+        // Close mobile menu when window is resized to desktop
+        window.addEventListener('resize', () => {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuPanel = document.getElementById('mobileMenuPanel');
+            const menuIcon = document.getElementById('menuIcon');
+            const closeIcon = document.getElementById('closeIcon');
+            
+            if (window.innerWidth >= 1024 && !mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('hidden');
+                mobileMenuPanel.classList.add('translate-x-full');
+                document.body.style.overflow = '';
+                menuIcon.classList.remove('hidden');
+                closeIcon.classList.add('hidden');
+            }
+        });
     </script>
 </body>
 </html>

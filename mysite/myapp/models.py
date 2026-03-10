@@ -80,6 +80,19 @@ class Category(models.Model):
 
 # ===================== ORDER MODELS =====================
 
+# Payment and Delivery choices for Order model
+PAYMENT_METHOD_CHOICES = [
+    ('cod', 'Cash on Delivery'),
+    ('card', 'Card Payment'),
+    ('upi', 'UPI'),
+    ('wallet', 'Wallet'),
+]
+
+DELIVERY_TYPE_CHOICES = [
+    ('delivery', 'Delivery'),
+    ('pickup', 'Pickup'),
+]
+
 class Order(models.Model):
     """Order model to store order information"""
     STATUS_CHOICES = [
@@ -95,6 +108,7 @@ class Order(models.Model):
     items = models.ManyToManyField(Item, through='OrderItem', related_name='orders')
     total_price = models.DecimalField(max_digits=8, decimal_places=2)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, default='cod')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -266,3 +280,504 @@ class Coupon(models.Model):
     def can_use(self):
         """Check if coupon can be used"""
         return self.is_active and not self.is_used
+
+
+# ===================== NEW FEATURES MODELS =====================
+
+# ===================== REVIEW & RATING SYSTEM =====================
+
+class Review(models.Model):
+    """Review and rating system for items"""
+    RATING_CHOICES = [
+        (1, '1 Star'),
+        (2, '2 Stars'),
+        (3, '3 Stars'),
+        (4, '4 Stars'),
+        (5, '5 Stars'),
+    ]
+    
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='reviews')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reviews')
+    rating = models.PositiveIntegerField(choices=RATING_CHOICES, default=5)
+    title = models.CharField(max_length=200, blank=True, help_text="Review title")
+    comment = models.TextField(blank=True, help_text="Review comment")
+    is_verified_purchase = models.BooleanField(default=False, help_text="Whether user purchased this item")
+    helpful_count = models.PositiveIntegerField(default=0, help_text="Number of users who found this helpful")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ['item', 'user']  # One review per item per user
+        indexes = [
+            models.Index(fields=['item', '-created_at']),
+            models.Index(fields=['user', '-created_at']),
+        ]
+    
+    def __str__(self):
+        return f"Review by {self.user.username} for {self.item.item_name} - {self.rating} stars"
+
+
+class ReviewHelpful(models.Model):
+    """Track which users found reviews helpful"""
+    review = models.ForeignKey(Review, on_delete=models.CASCADE, related_name='helpful_users')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='helpful_reviews')
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        unique_together = ['review', 'user']  # One vote per user per review
+
+
+# ===================== DELIVERY ADDRESS MANAGEMENT =====================
+
+class DeliveryAddress(models.Model):
+    """User delivery addresses"""
+    ADDRESS_TYPE_CHOICES = [
+        ('home', 'Home'),
+        ('work', 'Work'),
+        ('other', 'Other'),
+    ]
+    
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='delivery_addresses')
+    address_type = models.CharField(max_length=20, choices=ADDRESS_TYPE_CHOICES, default='home')
+    full_name = models.CharField(max_length=100)
+    phone_number = models.CharField(max_length=15)
+    alternate_phone = models.CharField(max_length=15, blank=True)
+    address_line1 = models.CharField(max_length=255, help_text="Street address, P.O. box")
+    address_line2 = models.CharField(max_length=255, blank=True, help_text="Apartment, suite, unit, etc.")
+    city = models.CharField(max_length=100)
+    state = models.CharField(max_length=100)
+    postal_code = models.CharField(max_length=10)
+    country = models.CharField(max_length=100, default='India')
+    landmark = models.CharField(max_length=200, blank=True, help_text="Nearby landmark")
+    delivery_instructions = models.TextField(blank=True, help_text="Special delivery instructions")
+    
+    # Map/Location fields
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, help_text="Latitude coordinate")
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, help_text="Longitude coordinate")
+    location_set = models.BooleanField(default=False, help_text="Whether location was set on map")
+    
+    is_default = models.BooleanField(default=False, help_text="Set as default address")
+    is_active = models.BooleanField(default=True, help_text="Address is active for delivery")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-is_default', '-created_at']
+    
+    def __str__(self):
+        return f"{self.full_name} - {self.address_line1}, {self.city}"
+    
+    def save(self, *args, **kwargs):
+        # If this is being set as default, unset other defaults
+        if self.is_default:
+            DeliveryAddress.objects.filter(user=self.user, is_default=True).exclude(pk=self.pk).update(is_default=False)
+        super().save(*args, **kwargs)
+
+
+# ===================== ENHANCED CATEGORIES =====================
+
+class FoodCategory(models.Model):
+    """Enhanced food categories with icons and images"""
+    name = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(max_length=110, unique=True)
+    description = models.TextField(blank=True)
+    icon = models.CharField(max_length=50, help_text="Emoji or icon class", default='🍽️')
+    image = models.ImageField(upload_to='category_images/', null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    display_order = models.PositiveIntegerField(default=0, help_text="Order in which to display")
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['display_order', 'name']
+        verbose_name_plural = 'Food Categories'
+    
+    def __str__(self):
+        return self.name
+    
+    def get_item_count(self):
+        """Get number of active items in this category"""
+        return self.items.filter(is_available=True, is_deleted=False).count()
+
+
+class ItemCategory(models.Model):
+    """Many-to-many relationship between items and categories"""
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='categories')
+    category = models.ForeignKey(FoodCategory, on_delete=models.CASCADE, related_name='items')
+    
+    class Meta:
+        unique_together = ['item', 'category']
+
+
+# ===================== ITEM TAGS (Popular, Special, etc.) =====================
+
+class ItemTag(models.Model):
+    """Tags for items like Popular, Chef's Special, New, etc."""
+    TAG_TYPE_CHOICES = [
+        ('popular', 'Popular'),
+        ('special', "Chef's Special"),
+        ('new', 'New Arrival'),
+        ('spicy', 'Spicy'),
+        ('bestseller', 'Best Seller'),
+        ('limited', 'Limited Time'),
+    ]
+    
+    name = models.CharField(max_length=50, unique=True)
+    slug = models.SlugField(max_length=55, unique=True)
+    tag_type = models.CharField(max_length=20, choices=TAG_TYPE_CHOICES, unique=True)
+    color = models.CharField(max_length=20, default='#f97316', help_text="Hex color code")
+    icon = models.CharField(max_length=20, default='🔥')
+    is_active = models.BooleanField(default=True)
+    
+    class Meta:
+        ordering = ['name']
+    
+    def __str__(self):
+        return self.name
+
+
+class ItemTagAssociation(models.Model):
+    """Many-to-many relationship between items and tags"""
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='tags')
+    tag = models.ForeignKey(ItemTag, on_delete=models.CASCADE, related_name='items')
+    
+    class Meta:
+        unique_together = ['item', 'tag']
+
+
+# ===================== ORDER ENHANCEMENTS =====================
+
+class OrderDeliveryAddress(models.Model):
+    """Delivery address for a specific order"""
+    order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name='delivery_address')
+    full_name = models.CharField(max_length=100)
+    phone_number = models.CharField(max_length=15)
+    address_line1 = models.CharField(max_length=255)
+    address_line2 = models.CharField(max_length=255, blank=True)
+    city = models.CharField(max_length=100)
+    state = models.CharField(max_length=100)
+    postal_code = models.CharField(max_length=10)
+    landmark = models.CharField(max_length=200, blank=True)
+    delivery_instructions = models.TextField(blank=True)
+    
+    def __str__(self):
+        return f"Delivery address for Order #{self.order.id}"
+
+
+class OrderStatusHistory(models.Model):
+    """Track order status changes"""
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='status_history')
+    status = models.CharField(max_length=20)
+    notes = models.TextField(blank=True)
+    updated_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"Order #{self.order.id} - {self.status} at {self.created_at}"
+
+
+# ===================== FAVORITES/WISHLIST =====================
+
+class FavoriteItem(models.Model):
+    """User's favorite items - separate from saved for later"""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='favorites')
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='favorited_by')
+    added_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['-added_at']
+        unique_together = ['user', 'item']  # One favorite per item per user
+    
+    def __str__(self):
+        return f"{self.user.username} - {self.item.item_name}"
+
+
+# ===================== RECENTLY VIEWED =====================
+
+class RecentlyViewed(models.Model):
+    """Track recently viewed items"""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='recently_viewed', null=True, blank=True)
+    session_key = models.CharField(max_length=40, null=True, blank=True)
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='recently_viewed_by')
+    viewed_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['-viewed_at']
+    
+    def __str__(self):
+        user_id = self.user.username if self.user else f"Session {self.session_key}"
+        return f"{user_id} viewed {self.item.item_name}"
+
+
+# ===================== CUISINE MODEL =====================
+
+class Cuisine(models.Model):
+    """Cuisine types for restaurants"""
+    name = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(max_length=110, unique=True)
+    description = models.TextField(blank=True)
+    icon = models.CharField(max_length=50, default='🍽️')
+    image = models.ImageField(upload_to='cuisine_images/', null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    display_order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['display_order', 'name']
+        verbose_name_plural = 'Cuisines'
+    
+    def __str__(self):
+        return self.name
+    
+    def get_restaurant_count(self):
+        """Get number of active restaurants with this cuisine"""
+        return self.restaurants.filter(is_active=True).count()
+
+
+# ===================== RESTAURANT PROFILE MODEL =====================
+
+class RestaurantProfile(models.Model):
+    """Restaurant/Seller profile model"""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='restaurant_profile')
+    restaurant_name = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=210, unique=True)
+    description = models.TextField(blank=True)
+    
+    # Contact Info
+    contact_email = models.EmailField(blank=True)
+    contact_phone = models.CharField(max_length=20, blank=True)
+    alternate_phone = models.CharField(max_length=20, blank=True)
+    
+    # Location
+    address = models.TextField(blank=True)
+    city = models.CharField(max_length=100)
+    state = models.CharField(max_length=100)
+    postal_code = models.CharField(max_length=10)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    
+    # Delivery Settings
+    delivery_radius_km = models.DecimalField(max_digits=5, decimal_places=1, default=5.0, help_text="Delivery radius in KM")
+    delivery_fee = models.DecimalField(max_digits=8, decimal_places=2, default=0, help_text="Delivery fee in INR")
+    minimum_order = models.DecimalField(max_digits=8, decimal_places=2, default=99, help_text="Minimum order amount")
+    free_delivery_threshold = models.DecimalField(max_digits=8, decimal_places=2, default=500, help_text="Free delivery above this amount")
+    
+    # Timing
+    prep_time_minutes = models.PositiveIntegerField(default=25, help_text="Average preparation time")
+    delivery_time_minutes = models.PositiveIntegerField(default=30, help_text="Average delivery time")
+    
+    # Ratings
+    rating = models.DecimalField(max_digits=3, decimal_places=1, default=0, help_text="Average rating")
+    total_reviews = models.PositiveIntegerField(default=0)
+    total_orders = models.PositiveIntegerField(default=0)
+    
+    # Status
+    is_active = models.BooleanField(default=True)
+    is_verified = models.BooleanField(default=False)
+    is_open = models.BooleanField(default=True, help_text="Currently accepting orders")
+    
+    # Media
+    logo = models.ImageField(upload_to='restaurant_logos/', null=True, blank=True)
+    cover_image = models.ImageField(upload_to='restaurant_covers/', null=True, blank=True)
+    
+    # Cuisines
+    cuisines = models.ManyToManyField(Cuisine, related_name='restaurants', blank=True)
+    
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-rating', '-total_orders']
+    
+    def __str__(self):
+        return self.restaurant_name
+    
+    def get_absolute_url(self):
+        return reverse('myapp:restaurant_detail', kwargs={'slug': self.slug})
+    
+    def get_total_delivery_time(self):
+        """Get total estimated delivery time"""
+        return self.prep_time_minutes + self.delivery_time_minutes
+    
+    def is_currently_open(self):
+        """Check if restaurant is currently open based on timing"""
+        from datetime import datetime, time
+        now = datetime.now().time()
+        today = now.weekday()
+        
+        # Get today's timing
+        timing = self.timings.filter(day_of_week=today, is_closed=False).first()
+        if not timing:
+            return False
+        
+        # Check if within opening hours
+        if timing.opening_time and timing.closing_time:
+            open_time = timing.opening_time
+            close_time = timing.closing_time
+            
+            # Handle overnight (e.g., 10 AM to 11 PM)
+            if close_time > open_time:
+                return open_time <= now <= close_time
+            else:
+                # Overnight (e.g., 10 AM to 2 AM)
+                return now >= open_time or now <= close_time
+        
+        return True
+    
+    def get_delivery_fee(self, order_amount):
+        """Calculate delivery fee based on order amount"""
+        if order_amount >= self.free_delivery_threshold:
+            return 0
+        return self.delivery_fee
+    
+    def update_rating(self):
+        """Update average rating from reviews"""
+        from django.db.models import Avg
+        result = self.reviews.aggregate(avg_rating=Avg('rating'))
+        avg = result['avg_rating'] or 0
+        self.rating = round(avg, 1)
+        self.total_reviews = self.reviews.count()
+        self.save()
+
+
+# ===================== RESTAURANT TIMING MODEL =====================
+
+class RestaurantTiming(models.Model):
+    """Restaurant operating hours"""
+    DAYS_OF_WEEK = [
+        (0, 'Monday'),
+        (1, 'Tuesday'),
+        (2, 'Wednesday'),
+        (3, 'Thursday'),
+        (4, 'Friday'),
+        (5, 'Saturday'),
+        (6, 'Sunday'),
+    ]
+    
+    restaurant = models.ForeignKey(RestaurantProfile, on_delete=models.CASCADE, related_name='timings')
+    day_of_week = models.IntegerField(choices=DAYS_OF_WEEK)
+    opening_time = models.TimeField(null=True, blank=True)
+    closing_time = models.TimeField(null=True, blank=True)
+    is_closed = models.BooleanField(default=False)
+    
+    class Meta:
+        ordering = ['day_of_week']
+        unique_together = ['restaurant', 'day_of_week']
+    
+    def __str__(self):
+        if self.is_closed:
+            return f"{self.get_day_of_week_display()} - Closed"
+        return f"{self.get_day_of_week_display()} - {self.opening_time} to {self.closing_time}"
+
+
+# ===================== RESTAURANT REVIEW MODEL =====================
+
+class RestaurantReview(models.Model):
+    """Review and rating for restaurants"""
+    RATING_CHOICES = [
+        (1, '1 Star'),
+        (2, '2 Stars'),
+        (3, '3 Stars'),
+        (4, '4 Stars'),
+        (5, '5 Stars'),
+    ]
+    
+    restaurant = models.ForeignKey(RestaurantProfile, on_delete=models.CASCADE, related_name='reviews')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='restaurant_reviews')
+    order = models.ForeignKey('Order', on_delete=models.SET_NULL, null=True, blank=True, related_name='restaurant_reviews')
+    rating = models.PositiveIntegerField(choices=RATING_CHOICES)
+    title = models.CharField(max_length=200, blank=True)
+    comment = models.TextField(blank=True)
+    
+    # Food & Service Ratings
+    food_rating = models.PositiveIntegerField(choices=RATING_CHOICES, default=5)
+    delivery_rating = models.PositiveIntegerField(choices=RATING_CHOICES, default=5)
+    
+    is_verified_purchase = models.BooleanField(default=False)
+    helpful_count = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ['restaurant', 'user']
+    
+    def __str__(self):
+        return f"Review by {self.user.username} for {self.restaurant.restaurant_name} - {self.rating} stars"
+    
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        # Update restaurant rating
+        self.restaurant.update_rating()
+
+
+class RestaurantReviewHelpful(models.Model):
+    """Track which users found restaurant reviews helpful"""
+    review = models.ForeignKey(RestaurantReview, on_delete=models.CASCADE, related_name='helpful_users')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='helpful_restaurant_reviews')
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        unique_together = ['review', 'user']
+
+
+# ===================== RESTAURANT OFFERS MODEL =====================
+
+class RestaurantOffer(models.Model):
+    """Special offers from restaurants"""
+    RESTAURANT = 'restaurant'
+    PLATFORM = 'platform'
+    OFFER_TYPE_CHOICES = [
+        (RESTAURANT, 'Restaurant Offer'),
+        (PLATFORM, 'Platform Offer'),
+    ]
+    
+    restaurant = models.ForeignKey(RestaurantProfile, on_delete=models.CASCADE, related_name='offers', null=True, blank=True)
+    offer_type = models.CharField(max_length=20, choices=OFFER_TYPE_CHOICES, default=RESTAURANT)
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    code = models.CharField(max_length=20, unique=True, null=True, blank=True)
+    discount_percent = models.DecimalField(max_digits=5, decimal_places=2)
+    minimum_order = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    maximum_discount = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    start_date = models.DateTimeField()
+    end_date = models.DateTimeField()
+    usage_limit = models.PositiveIntegerField(null=True, blank=True)
+    usage_count = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.title} - {self.discount_percent}% off"
+    
+    def is_valid(self):
+        """Check if offer is currently valid"""
+        from django.utils import timezone as tz
+        now = tz.now()
+        if not self.is_active:
+            return False
+        if now < self.start_date or now > self.end_date:
+            return False
+        if self.usage_limit and self.usage_count >= self.usage_limit:
+            return False
+        return True
+    
+    def calculate_discount(self, order_amount):
+        """Calculate discount for given order amount"""
+        if order_amount < self.minimum_order:
+            return 0
+        
+        discount = (order_amount * self.discount_percent) / 100
+        
+        if self.maximum_discount:
+            discount = min(discount, self.maximum_discount)
+        
+        return discount
+
